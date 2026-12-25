@@ -74,7 +74,8 @@ jobs:
         with: {distribution: temurin, java-version: '25'}
       - name: Compile and test (Java)
         if: hashFiles('pom.xml') != ''
-        run: mvn --batch-mode --no-transfer-progress verify
+        # Maven's store turns machines of GitHub away when many ask at once (429). So Maven asks eight times, for up to three minutes, and not three times.
+        run: mvn --batch-mode --no-transfer-progress -Daether.connector.http.retryHandler.count=8 verify
       - name: Compile and test (Node)
         if: hashFiles('package.json') != ''
         run: |
