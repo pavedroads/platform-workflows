@@ -81,12 +81,12 @@ When a repository gets another name, a build that runs, or is started again late
 
 #### Scenario: A new name in the middle of a build
 
-- **WHEN** `app-api-payments` becomes `product-api-payments` before the third job looks at the image
+- **WHEN** the repository gets the name `product-api-payments` before the third job looks at the image
 - **THEN** the image stays where it was pushed, and the draft names it there, with the name that its signature holds
 
 #### Scenario: Started again under a new name
 
-- **GIVEN** an image was signed while its repository was called `app-api-payments`
+- **GIVEN** an image was signed while its repository had another name
 - **WHEN** somebody starts that run again
 - **THEN** nothing is built, and the draft names the first image
 

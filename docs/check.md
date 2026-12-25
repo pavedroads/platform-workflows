@@ -69,7 +69,7 @@ An app has one name for good, and its repository says in front whose it is and w
 |---|---|
 | `org says loyalty lives in product-api-loyalty, and this repository is called …` | Nobody names a repository by hand. `pave app create` makes it, with its line in `org`. |
 | `the repository of an app has product- and its type in front`, or `… begins with product-` | In `org`: write the line that the check shows. |
-| `say what it was called before` | In `org`: when a repository gets another front, its line says for that one change how GitHub calls it until then, `product-api-payments: {team: checkout, was: app-api-payments}`. Images and signatures from before still count. |
+| `say what it was called before` | In `org`: when a repository gets another front, its line says for that one change how GitHub calls it until then, `product-api-payments: {team: checkout, was: the-name-until-now}`. Images and signatures from before still count. |
 | `The line of … is gone` | In `org`: a line never goes. Write `retired:` and the day, or bring it back. |
 
 While a repository gets its new name, the check knows the app under both. A change that was open before needs nothing.
