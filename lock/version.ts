@@ -1,6 +1,6 @@
 // Is this repository in the right shared file, and has Security added the version that was called?
 //   node lock/version.ts <app|tool|repository> <owner/repository> <the file that was called, with its version>
-import { execFileSync } from "node:child_process";
+import { fileAtGitHub, silent } from "./ask.ts";
 
 const TOOLS = ["pave", "golden-paths", "workflows", "clusters", "guardrails", "porthos", "agents"];
 const PLAIN = [".github", "deployments", "handbook", "images", "org", "specs", "porthos-results"];
@@ -22,7 +22,8 @@ export function wrong(kind: string, repository: string, called: string, accepted
 
 if (import.meta.main) {
   const [kind = "", repository = "", called = ""] = process.argv.slice(2);
-  const list = (): string => execFileSync("gh", ["api", "repos/pavedroads/guardrails/contents/build-versions.yaml", "-H", "Accept: application/vnd.github.raw+json"], { encoding: "utf8" });
-  const no = wrong(kind, repository, called, list);
-  if (no) { console.log(`::error title=Not this way::${no}`); process.exitCode = 1; }
+  try {
+    const no = wrong(kind, repository, called, () => fileAtGitHub("repos/pavedroads/guardrails/contents/build-versions.yaml"));
+    if (no) { console.log(`::error title=Not this way::${no}`); process.exitCode = 1; }
+  } catch (error) { console.log(silent(error as Error, "Could not be checked")); process.exitCode = 2; }
 }
