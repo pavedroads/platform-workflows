@@ -90,6 +90,14 @@ describe("the draft", () => {
     assert.ok(!w.asked.some(a => a === `PATCH /releases/${frozen.id}`));
     assert.deepEqual(w.drafts(), ["v1.0.0", "v1.1.0"]);
   });
+  it("leaves a draft alone that Pave freezes while the build is reading", async t => {
+    const w = await world(t);
+    await w.land("One");
+    w.whileReading(() => { w.draft("v1.0.0").body += "Run record: R-1077\n"; });
+    assert.equal(await w.land("Two"), "v1.0.1");
+    assert.match(w.draft("v1.0.0").body, /- One .*\n[\s\S]*Run record: R-1077\n$/);
+    assert.ok(!w.draft("v1.0.0").body.includes("Two"));
+  });
   it("makes one draft of two after a no", async t => {
     const w = await world(t);
     await w.land("One"); w.draft("v1.0.0").body += "Run record: R-1077\n";

@@ -43,18 +43,24 @@ const after = async (github: GitHub, from: string | undefined, to: string): Prom
 const open = (releases: Release[]): Release[] => releases.filter(r => r.draft && !isFrozen(r.body ?? "") && lineOf(r.body ?? "", "Commit"));
 const away = async (github: GitHub, drafts: Release[]): Promise<void> => { for (const { id } of drafts) await github.ask("DELETE", `/releases/${id}`).catch(error => { if (error.status !== 404) throw error; }); };
 
+const AGAIN = "again";
+/** What stands in the drafts now. When it changed between reading and writing, somebody else was faster, and we begin again. */
+const seen = (releases: Release[]): string => JSON.stringify(releases.filter(r => r.draft).map(r => [r.id, r.body]).sort());
+
 /** Two builds can write at the same moment. So each looks again a little later, and the one with the newer commit has the last word. */
 export async function refresh(github: GitHub, made: Made, wait = 4000): Promise<string | undefined> {
-  for (let left = 4; ; left--) {
+  for (let left = 10; left > 0; left--) {
     const version = await write(github, made);
-    if (!version || left === 1) return version;
+    if (version === undefined) return undefined;
+    if (version === AGAIN) continue;
     await sleep(wait);
     const now = open(await github.all<Release>("/releases?per_page=100"));
     if (now.length === 1 && lineOf(now[0]!.body!, "Commit") === made.commit) return version;
   }
+  throw new Error("somebody else writes at this draft all the time");
 }
 
-/** Makes or refreshes the draft for this commit. Gives the version, or nothing when a newer run was faster. */
+/** Makes or refreshes the draft for this commit. Gives its version, or nothing when this commit is in a version or in a newer draft already. */
 async function write(github: GitHub, made: Made): Promise<string | undefined> {
   const releases = await github.all<Release>("/releases?per_page=100");
   const taken = await used(github, releases), highest = [...taken.keys()].sort(compareVersions).at(-1);
@@ -80,8 +86,8 @@ async function write(github: GitHub, made: Made): Promise<string | undefined> {
   const version = nextVersion(highest, changes.filter((_, at) => fresh.has(commits[at]!.sha)).map(c => c.size));
   const release = { tag_name: version, target_commitish: made.commit, name: version, body: `${whatIsNew(latest?.tag_name, changes)}\n${proofs(made)}`, draft: true };
   const [keep, ...others] = ours;
-  const now = keep && await github.find<Release>(`/releases/${keep.id}`);
-  if (now?.draft && !isFrozen(now.body ?? "")) await github.write("PATCH", `/releases/${now.id}`, release); else await github.write("POST", "/releases", release);
+  if (seen(await github.all<Release>("/releases?per_page=100")) !== seen(releases)) return AGAIN;
+  if (keep) await github.write("PATCH", `/releases/${keep.id}`, release); else await github.write("POST", "/releases", release);
   await away(github, others);      // two runs at once, or a no from an approver, can leave two
   return version;
 }

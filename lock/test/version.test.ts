@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { kindOf, wrong } from "../version.ts";
 
-const ACCEPTED = "# Security adds one here\napp: [v1.4.2, \"v1.4.3\"]\ntool: [v1.0.0]\nrepository: [v1.0.0]\n";
+const TEXT = "# Security adds one here\napp: [v1.4.2, \"v1.4.3\"]\ntool: [v1.0.0]\nrepository: [v1.0.0]\n";
+const ACCEPTED = (): string => TEXT;
 const called = (file: string, at: string): string => `pavedroads/workflows/.github/workflows/${file}.yml@${at}`;
 
 describe("which file, and which version", () => {
@@ -10,7 +11,7 @@ describe("which file, and which version", () => {
     assert.deepEqual(["refunds", "pave", "agents", "org", ".github", "team-checkout", "practice-app"].map(kindOf), ["app", "tool", "tool", "repository", "repository", "repository", "app"]));
   it("Dependabot is early", () => {
     assert.match(wrong("app", "pavedroads/refunds", called("app", "refs/tags/v1.5.0"), ACCEPTED)!, /^v1\.5\.0 waits for Security/);
-    assert.equal(wrong("app", "pavedroads/refunds", called("app", "refs/tags/v1.5.0"), ACCEPTED.replace("v1.4.2", "v1.5.0")), undefined);
+    assert.equal(wrong("app", "pavedroads/refunds", called("app", "refs/tags/v1.5.0"), () => TEXT.replace("v1.4.2", "v1.5.0")), undefined);
   });
   it("lets the accepted ones through", () => {
     for (const version of ["v1.4.2", "v1.4.3"]) assert.equal(wrong("app", "pavedroads/refunds", called("app", `refs/tags/${version}`), ACCEPTED), undefined);
@@ -21,7 +22,13 @@ describe("which file, and which version", () => {
   });
   it("refuses a branch, a commit and an empty list", () => {
     for (const at of ["refs/heads/main", "refs/heads/v1.4.2", "0".repeat(40), "refs/pull/4/merge"]) assert.match(wrong("app", "pavedroads/refunds", called("app", at), ACCEPTED)!, /no published version/);
-    for (const list of ["", "app: []", "tool: [v1.4.2]"]) assert.match(wrong("app", "pavedroads/refunds", called("app", "refs/tags/v1.4.2"), list)!, /waits for Security/);
+    for (const list of ["", "app: []", "tool: [v1.4.2]"]) assert.match(wrong("app", "pavedroads/refunds", called("app", "refs/tags/v1.4.2"), () => list)!, /waits for Security/);
+  });
+  it("looks at the version of repository.yml only where nothing else is called", () => {
+    assert.match(wrong("repository", "pavedroads/handbook", called("repository", "refs/tags/v1.1.0"), ACCEPTED)!, /waits for Security/);
+    assert.match(wrong("repository", "pavedroads/handbook", called("repository", "refs/heads/main"), ACCEPTED)!, /no published version/);
+    assert.equal(wrong("repository", "pavedroads/handbook", called("repository", "refs/tags/v1.0.0"), ACCEPTED), undefined);
+    assert.equal(wrong("repository", "pavedroads/refunds", called("repository", "refs/tags/v1.1.0"), ACCEPTED), undefined);
   });
   it("sends an app and a tool to the right file", () => {
     assert.match(wrong("app", "pavedroads/pave", called("app", "refs/tags/v1.4.2"), ACCEPTED)!, /pavedroads\/pave is a tool\. Call tool\.yml here/);
