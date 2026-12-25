@@ -11,7 +11,10 @@ import { type Change, compareVersions, isFrozen, isVersion, lineOf, type Made, n
 
 type Release = { id: number; tag_name: string; name: string | null; target_commitish: string; body: string | null; draft: boolean; prerelease: boolean; upload_url: string; assets: { id: number; name: string; digest?: string | null; state: string }[] };
 type Commit = { sha: string; commit: { message: string }; author: { login: string } | null };
-type Pull = { number: number; title: string; body: string | null; merged_at: string | null; merge_commit_sha: string; user: { login: string }; labels: { name: string }[]; head: { sha: string } };
+type Pull = {
+  number: number; title: string; body: string | null; mergedAt: string | null; mergeCommit: { oid: string } | null; author: { login: string } | null; labels: { nodes: { name: string }[] };
+  commits: { nodes: { commit: { checkSuites: { nodes: { checkRuns: { nodes: { conclusion: string | null; title: string | null }[] } }[] } } }[] };
+};
 type Compared = { status: "ahead" | "behind" | "identical" | "diverged"; commits: Commit[] };
 const APPROVAL = 6385411;      // the App pave-approval: a check with this name from anybody else says nothing
 
@@ -30,13 +33,22 @@ async function used(github: GitHub, releases: Release[]): Promise<Map<string, st
   return all;
 }
 
-async function changeOf(github: GitHub, { sha, commit, author }: Commit): Promise<Change> {
-  const pulls = await github.get<Pull[]>(`/commits/${sha}/pulls`), pull = pulls.find(p => p.merged_at && p.merge_commit_sha === sha) ?? pulls.find(p => p.merged_at);
-  if (!pull) return { text: commit.message.split("\n")[0]!, size: "patch", ...(author ? { writer: author.login } : {}) };
-  const checks = await github.get<{ check_runs: { app: { id: number }; conclusion: string | null; output: { title: string | null } }[] }>(`/commits/${pull.head.sha}/check-runs?check_name=approval`);
-  const read = checks.check_runs.find(c => c.app.id === APPROVAL && ["success", "neutral"].includes(c.conclusion ?? ""))?.output.title;
-  const size = sizeOf(pull.labels.map(l => l.name)), explains = size === "major" ? pull.body?.split(/\r?\n\s*\r?\n/)[0] : undefined;
-  return { text: pull.title, number: pull.number, writer: pull.user.login, size, ...(read ? { read } : {}), ...(explains ? { explains } : {}) };
+const ASK = `associatedPullRequests(first: 5) { nodes { number title body mergedAt mergeCommit { oid } author { login } labels(first: 20) { nodes { name } }
+  commits(last: 1) { nodes { commit { checkSuites(first: 5, filterBy: {appId: ${APPROVAL}}) { nodes { checkRuns(first: 5, filterBy: {checkName: "approval"}) { nodes { conclusion title } } } } } } } } }`;
+
+/** What each commit brought, from its pull request and from what pave-approval said about it. One question for fifty commits: the token of a run has a thousand an hour. */
+export async function changesOf(github: GitHub, commits: Commit[]): Promise<Change[]> {
+  const [owner, name] = github.repository.split("/"), found: Record<string, { associatedPullRequests?: { nodes: Pull[] } } | null> = {};
+  for (let at = 0; at < commits.length; at += 50) Object.assign(found, (await github.query<{ repository: typeof found }>(
+    `{ repository(owner: "${owner}", name: "${name}") { ${commits.slice(at, at + 50).map(({ sha }) => `c${sha}: object(oid: "${sha}") { ... on Commit { ${ASK} } }`).join("\n")} } }`)).repository);
+  return commits.map(({ sha, commit, author }) => {
+    const pulls = found[`c${sha}`]?.associatedPullRequests?.nodes ?? [], pull = pulls.find(p => p.mergedAt && p.mergeCommit?.oid === sha) ?? pulls.find(p => p.mergedAt);
+    if (!pull) return { text: commit.message.split("\n")[0]!, size: "patch", ...(author ? { writer: author.login } : {}) };
+    const checks = pull.commits.nodes.flatMap(c => c.commit.checkSuites.nodes).flatMap(s => s.checkRuns.nodes);
+    const read = checks.find(c => ["SUCCESS", "NEUTRAL"].includes(c.conclusion ?? ""))?.title;
+    const size = sizeOf(pull.labels.nodes.map(l => l.name)), explains = size === "major" ? pull.body?.split(/\r?\n\s*\r?\n/)[0] : undefined;
+    return { text: pull.title, number: pull.number, ...(pull.author ? { writer: pull.author.login } : {}), size, ...(read ? { read } : {}), ...(explains ? { explains } : {}) };
+  });
 }
 
 /** The commits after `from`, the newest first. Without `from`: all of them. */
@@ -85,11 +97,11 @@ async function write(github: GitHub, made: Made): Promise<string | undefined> {
     const back = body?.match(/^Went back: (.+)$/m)?.[1];      // Pave writes when, and the number that tells why
     for (const { sha } of await after(github, since, taken.get(tag_name)!)) if (!before.has(sha)) before.set(sha, back ? `${tag_name} went back at ${back}` : `was in ${tag_name}`);
   }
-  const changes: Change[] = [];
-  for (const [at, commit] of commits.entries()) {
-    const tried = before.get(commit.sha);
-    changes.push({ ...(at < 100 ? await changeOf(github, commit) : { text: commit.commit.message.split("\n")[0]!, size: "patch" }), ...(tried ? { before: tried } : {}) });
-  }
+  const known = await changesOf(github, commits.slice(0, 200));
+  const changes = commits.map(({ sha, commit }, at): Change => {
+    const tried = before.get(sha);
+    return { ...(known[at] ?? { text: commit.message.split("\n")[0]!, size: "patch" }), ...(tried ? { before: tried } : {}) };
+  });
 
   const version = nextVersion(highest, changes.filter((_, at) => fresh.has(commits[at]!.sha)).map(c => c.size));
   const release = { tag_name: version, target_commitish: made.commit, name: version, body: `${whatIsNew(latest?.tag_name, changes)}\n${proofs(made)}`, draft: true };
@@ -114,7 +126,7 @@ export async function attach(github: GitHub, version: string, folder: string, ma
   const draft = (await releasesOf(github)).find(r => r.draft && r.tag_name === version && lineOf(r.body ?? "", "Commit") === made.commit);
   if (!draft) throw new Stop(`There is no draft ${version} for the commit ${made.commit.slice(0, 9)}.`);
   const files = made.files.map(name => { const bytes = readFileSync(join(folder, name)); return { name, bytes, sha256: sha256(bytes) }; });
-  for (const old of draft.assets) await github.ask("DELETE", `/releases/assets/${old.id}`);
+  for (const old of draft.assets) await gone(github, `/releases/assets/${old.id}`);
   for (const { name, bytes } of files) await github.write("POST", `${github.uploads}/repos/${github.repository}/releases/${draft.id}/assets?name=${encodeURIComponent(name)}`, bytes);
   const there = await github.get<Release>(`/releases/${draft.id}`);
   for (const { name, sha256 } of files) {
@@ -137,7 +149,7 @@ if (import.meta.main) {
     else throw new Error(`nobody knows the word "${word}"`);
   } catch (error) {
     const stop = error instanceof Stop, says = (error as Error).message.replaceAll("%", "%25").replaceAll("\n", "%0A");
-    console.error(`::error title=${stop ? "No version" : error instanceof Refusal ? "GitHub did not do it. Start the run again" : "The draft could not be made"}::${says}`);
+    console.error(`::error title=${stop ? "No version" : error instanceof Refusal ? "GitHub did not do it. Start the run again" : "The draft could not be made. Start the run again"}::${says}`);
     process.exitCode = stop ? 1 : 2;
   }
 }

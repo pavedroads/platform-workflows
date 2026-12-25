@@ -1,14 +1,30 @@
 // GitHub's API for one repository, with the token of this run.
+import { setTimeout as sleep } from "node:timers/promises";
+
+const BUSY = [429, 500, 502, 503, 504];
+
 export class GitHub {
   readonly repository: string;
   readonly token: string;
   readonly at: string;
   readonly uploads: string;
-  constructor(repository: string, token: string, at = "https://api.github.com", uploads = "https://uploads.github.com") {
-    this.repository = repository; this.token = token; this.at = at; this.uploads = uploads;
+  readonly pauses: number[];
+  constructor(repository: string, token: string, at = "https://api.github.com", uploads = "https://uploads.github.com", pauses = [2_000, 10_000]) {
+    this.repository = repository; this.token = token; this.at = at; this.uploads = uploads; this.pauses = pauses;
   }
 
+  /** One wish. GitHub stumbles now and then, so when it is busy or the line is cut, it hears the wish up to three times. */
   async ask(method: string, path: string, body?: object | Buffer): Promise<Response> {
+    for (const pause of this.pauses) {
+      try { return await this.once(method, path, body); } catch (error) {
+        if (error instanceof Refusal && !BUSY.includes(error.status)) throw error;
+      }
+      await sleep(pause);
+    }
+    return this.once(method, path, body);
+  }
+
+  async once(method: string, path: string, body?: object | Buffer): Promise<Response> {
     const address = new URL(path.startsWith("/") ? `${this.at}/repos/${this.repository}${path}` : path);
     if (![this.at, this.uploads].some(at => new URL(at).origin === address.origin)) throw new Error(`our token does not go to ${address.host}`);
     const file = Buffer.isBuffer(body);
@@ -19,6 +35,13 @@ export class GitHub {
     });
     if (!answer.ok) throw new Refusal(`${method} ${address.pathname}: GitHub answers ${answer.status}, ${(await answer.text()).slice(0, 200)}`, answer.status);
     return answer;
+  }
+
+  /** One question about many things, in GraphQL. */
+  async query<T>(query: string): Promise<T> {
+    const { data, errors } = await (await this.ask("POST", `${this.at}/graphql`, { query })).json() as { data: T; errors?: { message: string }[] };
+    if (errors) throw new Error(`GitHub did not answer everything: ${errors[0]?.message}`);
+    return data;
   }
 
   async get<T>(path: string): Promise<T> { return await (await this.ask("GET", path)).json() as T; }

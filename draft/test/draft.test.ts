@@ -150,6 +150,31 @@ describe("the draft", () => {
   });
 });
 
+describe("a bad minute at GitHub", () => {
+  for (const [what, ...answers] of [["is broken", 502, 503], ["is busy", 429], ["cuts the line", "cut", "cut"]] as const) it(`asks again when GitHub ${what}`, async t => {
+    const w = await world(t);
+    w.stumble(...answers);
+    assert.equal(await w.land("One"), "v1.0.0");
+    assert.deepEqual(w.drafts(), ["v1.0.0"]);
+  });
+  it("gives up after the third time, and takes a no for a no", async t => {
+    const w = await world(t);
+    w.stumble(502, 502, 502);
+    await assert.rejects(w.land("One"), /GitHub answers 502/);
+    w.stumble(403);
+    const before = w.asked.length;
+    await assert.rejects(w.land("Two"), /GitHub answers 403/);
+    assert.equal(w.asked.length, before + 1);
+  });
+  it("needs few questions, however many merges there were", async t => {
+    const w = await world(t);
+    for (let n = 1; n < 120; n++) w.onMain(`Change ${n}`);
+    await w.land("The last one");
+    assert.ok(w.asked.length < 15, `${w.asked.length} questions`);
+    assert.match(w.draft("v1.0.0").body, /- The last one \(#159; Leila wrote it, Sofia read it\)\n- Change 119 [\s\S]*- Change 1 \(#40; Leila/);
+  });
+});
+
 describe("a tool", () => {
   const files = (t: TestContext, all: Record<string, string>): string => {
     const folder = mkdtempSync(join(tmpdir(), "files-"));
