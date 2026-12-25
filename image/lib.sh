@@ -41,11 +41,15 @@ proved() {
   return 2
 }
 
-# signed_as NAME DIGEST: did our build sign both proofs for exactly this commit and branch?
+# signed_as NAME DIGEST: did our build sign both proofs for exactly this commit and branch of this repository? Then CALLED is how the build record calls the repository.
+# GitHub's number says that it is this one. Its name can change while we build, or before somebody starts the run again, and a signature keeps the name it was made under.
 signed_as() {
-  local type
-  for type in https://slsa.dev/provenance/v1 https://spdx.dev/Document/v2.3; do
-    proved /dev/null "oci://ghcr.io/pavedroads/$1@$2" --bundle-from-oci --repo "$GITHUB_REPOSITORY" --cert-identity "$SIGNER" \
+  local type answer
+  answer=$(mktemp)
+  for type in https://spdx.dev/Document/v2.3 https://slsa.dev/provenance/v1; do      # the build record last
+    proved "$answer" "oci://ghcr.io/pavedroads/$1@$2" --bundle-from-oci --owner pavedroads --cert-identity "$SIGNER" \
       --source-digest "$GITHUB_SHA" --source-ref "$GITHUB_REF" --deny-self-hosted-runners --predicate-type "$type" || return
+    # shellcheck disable=SC2034  # seen.sh hands it on
+    CALLED=$(jq -er --arg number "${GITHUB_REPOSITORY_ID:?}" '[.[].verificationResult.signature.certificate | select(.sourceRepositoryIdentifier == $number).sourceRepositoryURI | ltrimstr("https://github.com/")][0]' "$answer") || return 1
   done
 }

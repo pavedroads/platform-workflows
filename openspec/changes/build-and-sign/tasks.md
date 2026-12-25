@@ -1,5 +1,7 @@
 # Tasks
 
+A task gets its tick when its whole test has passed. Each open one says what is missing, and often what was seen already.
+
 ## 1. Try what nobody has tried
 
 - [x] 1.1 In one of our own repositories, call three small jobs with the 13 lines. See that the first two are refused when they ask for a signature, and that the signature of the third names `app.yml` and its version. Write down whether everybody can read the first image of a new repository at once, or an owner has to open it by hand.
@@ -16,7 +18,7 @@
 
 - [x] 2.1 Write `repository.yml`. The test gives it a key, an address of a private network, a personal e-mail address in a file and one behind a commit, an action by its version, a start by a comment, by an issue and by `pull_request_target`, a broken `openspec` folder, and one that `openspec` lets through with the remark "Archive would refuse". It fails on each, names the line or the commit, repeats no private thing in its log, and lets GitHub's own addresses and the invented ones in our examples through.
 - [ ] 2.2 By hand, by an owner: make the first version of `workflows`, because every repository calls it by version. Nothing can sign it yet, so compare it with its commit on `main`, and add it to `guardrails/build-versions.yaml`. See that this version checks the next pull request in `handbook`, and a commit straight to `main` in a team's wiki. Until the rule `versions` is on, an owner makes the next ones too.
-  - Open: The first version is out, and it counts in `guardrails`. `handbook` calls it, and its pull requests are checked. A team's wiki does not call it yet.
+  - Open: The first version is out, and it counts in `guardrails`. `handbook` and the wikis of all five teams call it. Their pull requests are checked, and so is each commit on `main` of a wiki. So far each of those came through a pull request, and none went straight to `main`.
 
 ## 3. The lock
 
@@ -46,6 +48,8 @@
   - Open: Not tried on GitHub. By hand: a version that is not on the list waits for Security.
 - [ ] 4.7 Run both starter apps, Java and Node, twenty times. See that `app / check` answers within 10 minutes each time, as the path "Ship a change" promises.
   - Open: Not tried twenty times. Four runs took 2 to 6 minutes from the first job to the last, half of it or more waiting for a machine. `app / check` itself worked for 15 to 25 seconds.
+- [x] 4.8 Give an app's image the name of its repository, and let a new name stop nothing. The test plays `app.yml` from a merge to the draft, for `app-api-loyalty`, for `payments` that becomes `app-api-payments` before the last job, and for a run that is started again after it: the draft names the image where it lies, and its line that checks it says yes. An image that another repository signed is refused, also one that has the old name now.
+  - Seen: played with every pair of names that GitHub could give, and the question for the number asked of the real image of refunds. While GitHub itself gives a repository a new name, nobody has watched it.
 
 ## 5. Releasing a tool
 
@@ -61,10 +65,10 @@
 ## 6. Together with Pave and the yes
 
 - [ ] 6.1 Leave `pave-request.json` in the run. With `pave/github-link`, see that the image reaches development, and that nothing happens when the lock said no. With `guardrails/approval`, see that no merge goes past these: a red `repository.yml` in `handbook`, one that a change took out of its run, a red check of `images`' own in the same run, a check that only carries the right name, an app's change that calls `repository.yml` in place of `app.yml`, and one that calls a branch of `workflows`.
-  - Open: `pave-request.json` lies in the run. The rest needs Pave.
+  - Open: Seen on 25 December: Pave reads `pave-request.json` out of the run and the proofs of the image, and what an app merges reaches development. A run whose lock said no, and the merges that have to wait: only tests in `pave` and `guardrails` play them.
 - [ ] 6.2 Start a preview of refunds from a pull request. See that its address stands there, that it opens after our sign-in, and that an account without a line in a team file sees nothing.
-  - Open: Needs Pave.
+  - Open: Seen on 25 December: the address stood in the first pull request of refunds, and in those of three more apps. It asks for the sign-in, and opens after it. An account without a line in a team file is refused in a test of `clusters`, and nobody tried it at a real test copy.
 - [ ] 6.3 Start its image in staging, and in the preview of another pull request: both are refused. Look for a secret in it and call the card processor from it: there is no secret, and the call is refused.
-  - Open: Needs Pave and the clusters.
+  - Open: Seen on 25 December with a real image: staging and production refuse one that was built for a pull request. In the test copy of another pull request only a test of `pave` refuses it. Nobody has looked for a secret in a test copy, or called the card processor from one.
 - [ ] 6.4 Merge one, close one, and leave one alone while the clock of the test moves on 7 days. Close another one while Pave is off. See that all four are gone, with their data, the last one once Pave is back.
-  - Open: Needs Pave.
+  - Open: Seen on 25 December: a test copy went within a minute after its merge, and one whose last day was over went too. A pull request that is closed without a merge, and one that is closed while Pave is off, are not tried.

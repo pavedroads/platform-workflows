@@ -24,15 +24,18 @@ export class GitHub {
     return this.once(method, path, body);
   }
 
-  async once(method: string, path: string, body?: object | Buffer): Promise<Response> {
+  async once(method: string, path: string, body?: object | Buffer, led = false): Promise<Response> {
     const address = new URL(path.startsWith("/") ? `${this.at}/repos/${this.repository}${path}` : path);
     if (![this.at, this.uploads].some(at => new URL(at).origin === address.origin)) throw new Error(`our token does not go to ${address.host}`);
     const file = Buffer.isBuffer(body);
     const answer = await fetch(address, {
-      method, signal: AbortSignal.timeout(120_000),
+      method, signal: AbortSignal.timeout(120_000), redirect: method === "GET" ? "follow" : "manual",
       headers: { accept: "application/vnd.github+json", authorization: `Bearer ${this.token}`, "x-github-api-version": "2022-11-28", "user-agent": "pavedroads", ...(body ? { "content-type": file ? "application/octet-stream" : "application/json" } : {}) },
       ...(body ? { body: file ? new Uint8Array(body) : JSON.stringify(body) } : {}),
     });
+    // The repository got another name, and GitHub says where it is now. `fetch` would only look there, and change nothing.
+    const there = method !== "GET" && !led && answer.status >= 301 && answer.status <= 308 ? answer.headers.get("location") : null;
+    if (there) { await answer.body?.cancel(); return this.once(method, new URL(there, address).href, body, true); }
     if (!answer.ok) throw new Refusal(`${method} ${address.pathname}: GitHub answers ${answer.status}, ${(await answer.text()).slice(0, 200)}`, answer.status);
     return answer;
   }

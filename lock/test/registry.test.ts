@@ -10,7 +10,7 @@ async function moody(t: TestContext, ...moods: ((answer: ServerResponse) => void
   await new Promise<void>(done => server.listen(0, "127.0.0.1", done));
   t.after(() => { server.closeAllConnections(); server.close(); });
   const registry = new Registry(`http://127.0.0.1:${(server.address() as { port: number }).port}`, undefined, { patience: 60, pause: 1 });
-  return { document: () => registry.document("pavedroads/refunds", "latest"), times: () => asked };
+  return { document: () => registry.document("pavedroads/app-api-refunds", "latest"), times: () => asked };
 }
 const says = (status: number) => (answer: ServerResponse): void => void answer.writeHead(status).end("{}");
 const nothing = (): void => { }, cut = (answer: ServerResponse): void => void answer.destroy();

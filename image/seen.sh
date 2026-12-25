@@ -7,4 +7,5 @@ signed_as "$NAME" "$DIGEST" || end=$?
 [ "$end" != 1 ] || echo "::error title=Not signed as it should be. Start the run again::Our own signature does not stand at ghcr.io/pavedroads/$NAME@$DIGEST. When it says the same again, tell Platform."
 [ "$end" = 0 ] || exit "$end"
 node "$here/../lock/lock.ts" public "ghcr.io/pavedroads/$NAME" "$DIGEST"
+echo "repository=$CALLED" >> "$GITHUB_OUTPUT"
 echo "Signed: \`ghcr.io/pavedroads/$NAME@$DIGEST\`" >> "$GITHUB_STEP_SUMMARY"
