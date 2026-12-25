@@ -49,6 +49,15 @@ files: [pave-linux-x64.gz]             # what `npm run build` leaves in release/
 | after the yes | Pave looks once more, puts the tag on that commit and publishes that draft. Whoever uses the tool hears of it |
 | by hand on `main` | everything is signed and stands at the draft, and nobody asks for a version |
 
+## A version is bad
+
+What came out stays: a tag never moves, and nobody can take a version away from whoever uses it. So:
+
+1. Whoever uses it names the version before again, for example v1.0.0 in `.github/workflows/ci.yml`. It works as it did.
+2. The team mends it on `main` and asks for the next version. Dependabot tells everybody.
+
+`pave release rollback` is for apps. For a tool it says these two things.
+
 ## Without Pave
 
 Somebody from the tool's team opens Actions, `ci`, "Run workflow", on `main`. For `clusters` an owner who belongs to Security may do it too, because a flaw can't wait for a team. The summary of the run shows each image with its digest, and `clusters` can name it without a version.
