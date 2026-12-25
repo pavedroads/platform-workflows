@@ -36,6 +36,10 @@ export function readDockerfile(text: string): Recipe {
   return { base: `${HOME}${from[1]}:${from[2]}@${from[3]}`, name: from[1]!, day: from[2]!, digest: from[3]!, copies, entrypoint: JSON.parse(entry[1]!) };
 }
 
+/** The newest copy of a base. Its tag is its day, and a second copy of the same day has a number behind it. */
+export const newestDay = (tags: string[]): string | undefined =>
+  tags.filter(t => /^\d{4}\.\d\d\.\d\d(-\d+)?$/.test(t)).sort((a, b) => a.slice(0, 10).localeCompare(b.slice(0, 10)) || Number(a.slice(11)) - Number(b.slice(11))).at(-1);
+
 /** A file of our own, made from the values read. The team's file itself never reaches the builder. */
 export const writeDockerfile = (r: Recipe): string =>
   [`FROM ${r.base}`, ...r.copies.map(c => `COPY ["${c.from}", "${c.to}"]`), `ENTRYPOINT ${JSON.stringify(r.entrypoint)}`, ""].join("\n");
@@ -97,7 +101,7 @@ export async function compare(images: Registry, image: { repo: string; digest: s
 
 /** The base's own file in `images`: on today's list, as a base, not past its end, not blocked. */
 export function mayStandOn(recipe: Recipe, file: string, blocked: string, month: string): void {
-  const field = (name: string): string | undefined => file.match(new RegExp(`^${name}: *["']?([^"'\\n#]+?)["']? *$`, "m"))?.[1];
+  const field = (name: string): string | undefined => file.match(new RegExp(`^${name}: *["']?([^"'\\n#]+?)["']? *(?: #.*)?$`, "m"))?.[1];
   if (field("name") !== recipe.name) throw new Refused(`${recipe.name} is not on our list (SEC-10). The list: github.com/pavedroads/images`);
   if (field("use") !== "base") throw new Refused(`${recipe.name} is on our list, but not to build on (SEC-10)`);
   const ends = field("ends");

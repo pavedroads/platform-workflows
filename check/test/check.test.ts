@@ -148,6 +148,10 @@ describe("links", () => {
 `), []));
   it("refuses one that leads nowhere", t => assert.match(says(t, "one\n\n[a](c.md)")[0]!, /^3 "c.md" leads nowhere/));
   it("refuses a part that is not on the page", t => assert.match(says(t, "[a](b.md#two)")[0]!, /^1 "b.md#two" leads to a part that is not on that page/));
+  it("reads the starter code of a type where it will lie", t => {
+    const files = { "start/node/docs/run.md": "# Run\n", "start/node/types/api/README.md": "[a](docs/run.md#run) [b](docs/no.md)", "start/node/types/api/src/api.ts": "" };
+    assert.deepEqual(look(t, files).found.map(f => f.says.split(".md\"")[0]), ["\"docs/no"]);
+  });
   it("refuses a picture and a line at the end", t => assert.equal(says(t, "![a](x.png)\n\n[b]: y.md\n").length, 2));
 });
 
@@ -171,7 +175,7 @@ describe("openspec", () => {
 
 it("ends red with every finding and its line, and repeats no private thing in the log", t => {
   const { folder, first, id } = look(t, { "a.txt": `${KEY}\n${ADDRESS}\n${MAIL}\n${MACHINE}\n${TOKEN}`, [`${ADDRESS}.txt`]: "x" }, `See ${ADDRESS}`, MAIL);
-  const ran = spawnSync(process.execPath, [join(dirname(fileURLToPath(import.meta.url)), "..", "check.ts"), folder, `${first}..${id}`], { encoding: "utf8", env: { PATH: process.env["PATH"] } });
+  const ran = spawnSync(process.execPath, [join(dirname(fileURLToPath(import.meta.url)), "..", "check.ts"), folder, `${first}..${id}`], { encoding: "utf8", env: { PATH: process.env["PATH"], GITHUB_ACTIONS: "true" } });
   assert.equal(ran.status, 1);
   assert.match(ran.stdout, /::error file=a\.txt,line=1,title=Nothing private in public::a\.txt:1: Here stands a private key/);
   assert.match(ran.stdout, new RegExp(`commit ${id.slice(0, 9)}`));

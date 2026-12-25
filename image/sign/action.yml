@@ -1,0 +1,61 @@
+# The lock (SEC-10), and then our signature. Whoever changes this file changes what "built by us" means. Two people read it, one of them from Security.
+name: Sign an image
+description: Our build record and parts list for one image, if it stands on one of our bases and holds nothing else
+inputs:
+  name: {description: 'The image behind ghcr.io/pavedroads/', required: true}
+  folder: {description: 'The folder of its Dockerfile', required: true}
+  digest: {description: 'What the job before says it made', required: true}
+  signed: {description: '"true" when an earlier try signed it already', required: true}
+  signer: {description: 'The file that signs, with its version', required: true}
+runs:
+  using: composite
+  steps:
+    - name: Sign in to the registry
+      shell: bash
+      env: {TOKEN: '${{ github.token }}'}
+      run: printf %s "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+    - name: Does it stand on our own signed base, with one layer for each COPY line? (SEC-10)
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        REGISTRY_USER: ${{ github.actor }}
+        REGISTRY_TOKEN: ${{ github.token }}
+        NAME: ${{ inputs.name }}
+        FOLDER: ${{ inputs.folder }}
+        DIGEST: ${{ inputs.digest }}
+      run: bash .pavedroads/image/lock.sh
+    - name: Take over the parts list
+      if: inputs.signed != 'true'
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with: {name: parts, path: seen/parts}
+    - name: Put the base into it
+      if: inputs.signed != 'true'
+      shell: bash
+      env:
+        NAME: ${{ inputs.name }}
+        DIGEST: ${{ inputs.digest }}
+      run: node .pavedroads/lock/lock.ts parts seen/Dockerfile "ghcr.io/pavedroads/$NAME" "$DIGEST" "seen/parts/$NAME.json" > seen/signed-parts.json
+    # One after the other: GitHub's registry keeps the list of proofs under one tag, and two at once can lose one.
+    - name: Sign the build record
+      if: inputs.signed != 'true'
+      uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+      with:
+        subject-name: ghcr.io/pavedroads/${{ inputs.name }}
+        subject-digest: ${{ inputs.digest }}
+        push-to-registry: true
+    - name: Sign the parts list
+      if: inputs.signed != 'true'
+      uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+      with:
+        subject-name: ghcr.io/pavedroads/${{ inputs.name }}
+        subject-digest: ${{ inputs.digest }}
+        sbom-path: seen/signed-parts.json
+        push-to-registry: true
+    - name: Look at it as a stranger would
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        NAME: ${{ inputs.name }}
+        DIGEST: ${{ inputs.digest }}
+        SIGNER: ${{ inputs.signer }}
+      run: bash .pavedroads/image/seen.sh

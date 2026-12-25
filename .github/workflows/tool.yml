@@ -1,0 +1,256 @@
+# The build of our own tools: pave, golden-paths, workflows, clusters, guardrails, porthos and agents. A sister of app.yml, with the same jobs and the same lock.
+#   a pull request    is checked
+#   a merge           is checked, and refreshes the draft of the next version
+#   a yes             Pave starts it (repository_dispatch, type "release"): it signs every image and file, puts the files at the draft, and asks for the version
+#   by hand on main   the same, but it asks for no version. For days without Pave, and for the first version of a tool
+# What a tool makes stands in its tool.yaml, see image/plan.ts. Without that file it is one file: everything in the repository, packed.
+name: tool
+on:
+  workflow_call:
+
+permissions: {}
+
+defaults:
+  run: {shell: bash}
+
+jobs:
+  repository:
+    if: >-
+      github.repository_owner_id == '372887418'
+      && (github.event_name == 'pull_request'
+      || (github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event_name == 'repository_dispatch' && github.event.action == 'release'))))
+    uses: ./.github/workflows/repository.yml      # the same commit as this file
+    permissions: {contents: read}
+
+  check:
+    needs: repository
+    # Also when the one before said no. GitHub counts a job that was skipped as passed, so this one has to run and end red.
+    if: >-
+      !cancelled()
+      && github.repository_owner_id == '372887418'
+      && (github.event_name == 'pull_request'
+      || (github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event_name == 'repository_dispatch' && github.event.action == 'release'))))
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    cache-mode: none
+    concurrency:
+      group: check-${{ github.repository }}-${{ github.event.pull_request.number || github.run_id }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    permissions:
+      contents: read
+    steps:
+      - name: Did the check for every repository pass?
+        if: needs.repository.result != 'success'
+        run: |
+          echo "::error title=Look above first::The check for every repository says no. Its answer stands in the job \"repository\" of this run."
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - name: Fetch our own programs, at the version that was called
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .pavedroads
+          persist-credentials: false
+      - run: mv .pavedroads "$RUNNER_TEMP/ours"      # so that the team's programs see their own files only
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: {node-version: 26.15.1, package-manager-cache: false}
+      - name: Is this a tool, and has Security added this version of the build?
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CALLED: ${{ job.workflow_ref }}
+        run: node "$RUNNER_TEMP/ours"/lock/version.ts tool "$GITHUB_REPOSITORY" "$CALLED"
+      - name: Is it still the commit that somebody said yes to?
+        if: github.event_name == 'repository_dispatch' && github.event.sender.login == 'pavedroads-pave[bot]'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ github.event.client_payload.version }}
+          COMMIT: ${{ github.event.client_payload.commit }}
+        run: node "$RUNNER_TEMP/ours"/draft/draft.ts may-build "$VERSION" "$COMMIT"
+      - name: What does this tool make?
+        id: plan
+        run: |
+          npm ci --prefix "$RUNNER_TEMP/ours" --ignore-scripts --omit=dev --no-audit --no-fund
+          node "$RUNNER_TEMP/ours"/image/plan.ts tool "${GITHUB_REPOSITORY#*/}" tool.yaml | tee -a "$GITHUB_OUTPUT"
+      - name: Does each Dockerfile stand on one of our bases? (SEC-10)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGES: ${{ steps.plan.outputs.images }}
+        run: bash "$RUNNER_TEMP/ours"/image/look.sh
+      - name: Test it, and build it
+        if: hashFiles('package.json') != ''
+        run: |
+          npm ci
+          npm run types --if-present
+          npm test
+          npm run build --if-present
+      - name: Hand on what goes into the images, and the files
+        env:
+          IMAGES: ${{ steps.plan.outputs.images }}
+          FILES: ${{ steps.plan.outputs.files }}
+        run: bash "$RUNNER_TEMP/ours"/image/pack.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: {name: made-files, path: '${{ runner.temp }}/files.tar', if-no-files-found: error, retention-days: 1, overwrite: true}
+
+  draft:
+    needs: check
+    if: github.event_name == 'push'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    cache-mode: none
+    concurrency:
+      group: draft-${{ github.repository }}-${{ github.sha }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - name: Fetch our own programs, at the version that was called
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .pavedroads
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: {node-version: 26.15.1, package-manager-cache: false}
+      - name: Refresh the draft of the next version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIGNER: https://github.com/${{ job.workflow_ref }}
+        run: |
+          version=$(node .pavedroads/draft/draft.ts refresh)
+          if [ -n "$version" ]; then echo "The draft $version holds it."; else echo "No draft: a newer one, or a version, holds this commit already."; fi >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    needs: check
+    if: github.event_name == 'repository_dispatch' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    cache-mode: none
+    concurrency:
+      group: build-${{ github.repository }}-${{ github.sha }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      list: ${{ steps.plan.outputs.images }}
+      files: ${{ steps.plan.outputs.files }}
+      images: ${{ steps.make.outputs.images || '{}' }}
+    steps:
+      - name: Fetch our own programs, at the version that was called
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .pavedroads
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: {node-version: 26.15.1, package-manager-cache: false}
+      - name: What does this tool make? (read at this commit, not from the job before)
+        id: plan
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          npm ci --prefix .pavedroads --ignore-scripts --omit=dev --no-audit --no-fund
+          gh api "repos/$GITHUB_REPOSITORY/git/trees/$GITHUB_SHA" --jq '.tree[] | select(.path == "tool.yaml") | .sha' > tool.sha
+          if [ -s tool.sha ]; then gh api "repos/$GITHUB_REPOSITORY/git/blobs/$(cat tool.sha)" -H 'Accept: application/vnd.github.raw+json' > tool.yaml; fi
+          node .pavedroads/image/plan.ts tool "${GITHUB_REPOSITORY#*/}" tool.yaml | tee -a "$GITHUB_OUTPUT"
+      - id: make
+        if: steps.plan.outputs.images != '[]'
+        uses: ./.pavedroads/image/make
+        with: {images: '${{ steps.plan.outputs.images }}', signer: 'https://github.com/${{ job.workflow_ref }}'}
+
+  sign:
+    needs: build
+    if: needs.build.outputs.list != '[]'
+    strategy:
+      fail-fast: false
+      matrix: {image: '${{ fromJSON(needs.build.outputs.list) }}'}
+    name: sign ${{ matrix.image.name }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    cache-mode: none
+    concurrency:
+      group: sign-${{ github.repository }}-${{ github.sha }}-${{ matrix.image.name }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: write             # the proofs beside the image
+      id-token: write             # the signature
+      attestations: write         # the same proofs at GitHub
+      artifact-metadata: write    # which image, where
+    steps:
+      - name: Fetch our own programs, at the version that was called
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .pavedroads
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: {node-version: 26.15.1, package-manager-cache: false}
+      - name: The lock (SEC-10), then our signature
+        uses: ./.pavedroads/image/sign
+        with:
+          name: ${{ matrix.image.name }}
+          folder: ${{ matrix.image.folder }}
+          digest: ${{ fromJSON(needs.build.outputs.images)[matrix.image.name].digest }}
+          signed: ${{ fromJSON(needs.build.outputs.images)[matrix.image.name].signed }}
+          signer: https://github.com/${{ job.workflow_ref }}
+
+  version:
+    name: sign the files
+    needs: [build, sign]
+    # Only when every image is signed, or there is none. One that failed leaves the draft a draft.
+    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.sign.result == 'success' || needs.build.outputs.list == '[]') }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    cache-mode: none
+    concurrency:
+      group: version-${{ github.repository }}-${{ github.sha }}
+      cancel-in-progress: false
+    permissions:
+      contents: write             # the draft release
+      id-token: write             # the signature
+      attestations: write         # the proofs at GitHub
+      artifact-metadata: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      IMAGES: ${{ needs.build.outputs.images }}
+      FILES: ${{ needs.build.outputs.files }}
+    steps:
+      - name: Fetch our own programs, at the version that was called
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .pavedroads
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: {node-version: 26.15.1, package-manager-cache: false}
+      - name: Take over the files of the first job
+        if: needs.build.outputs.files != '[]'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: {name: made-files}
+      - name: Fetch the repository, when it is what others install
+        if: needs.build.outputs.files == '[]' && needs.build.outputs.list == '[]'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {path: theirs, persist-credentials: false}
+      - name: Exactly the files that tool.yaml names
+        id: files
+        run: bash .pavedroads/tool/files.sh
+      - name: Sign them
+        if: steps.files.outputs.any == 'true'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with: {subject-path: 'release/*'}
+      - name: Look at them as a stranger would, and put them at the draft
+        env:
+          SIGNER: https://github.com/${{ job.workflow_ref }}
+          # Only a start by Pave has a version. A person signs, and asks for none.
+          VERSION: ${{ github.event_name == 'repository_dispatch' && github.event.sender.login == 'pavedroads-pave[bot]' && github.event.client_payload.version || '' }}
+        run: bash .pavedroads/tool/release.sh
+      - name: Ask Pave for the version
+        if: github.event_name == 'repository_dispatch' && github.event.sender.login == 'pavedroads-pave[bot]'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: {name: pave-request, path: pave-request.json, if-no-files-found: error, retention-days: 7, overwrite: true}
