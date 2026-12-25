@@ -89,7 +89,8 @@ async function write(github: GitHub, made: Made): Promise<string | undefined> {
   const [keep, ...others] = ours, same = keep !== undefined && lineOf(keep.body!, "Commit") === made.commit;
   if (same && others.length === 0 && made.images.length + made.files.length === 0) return keep.tag_name;      // a tool's merge started again: the images and files of its build stay there
 
-  const latest = await github.find<Release>("/releases/latest"), since = latest && taken.get(latest.tag_name);
+  // For about an hour the first version has its yes and is not Latest yet. The next one is compared with it all the same.
+  const latest = await github.find<Release>("/releases/latest") ?? releases.filter(r => !r.draft && isVersion(r.tag_name)).sort((a, b) => compareVersions(a.tag_name, b.tag_name)).at(-1), since = latest && taken.get(latest.tag_name);
   const commits = await after(github, since, made.commit), fresh = new Set((highest === latest?.tag_name ? commits : await after(github, taken.get(highest ?? ""), made.commit)).map(c => c.sha));
   const failed = latest ? releases.filter(r => !r.draft && r.prerelease && isVersion(r.tag_name) && compareVersions(r.tag_name, latest.tag_name) > 0).sort((a, b) => compareVersions(a.tag_name, b.tag_name)) : [];
   const before = new Map<string, string>();

@@ -46,6 +46,12 @@ describe("the draft", () => {
     assert.equal(await w.land("Mend the window"), "v1.1.1");
     assert.match(w.draft("v1.1.1").body, /## This was in a version before\n\n- Refunds up to 120 days \(.*; v1\.1\.0 went back at 03:12, INC-209\)\n\n## Also new\n\n- Mend the window/);
   });
+  it("The first version has its yes and is not Latest yet, and the next change is merged", async t => {
+    const w = await world(t);
+    await w.land("Refunds by phone"); w.publish("v1.0.0");
+    assert.equal(await w.land("Refunds up to 120 days", ["minor"]), "v1.1.0");
+    assert.match(w.draft("v1.1.0").body, /^What is new since v1\.0\.0\.\n\n- Refunds up to 120 days \(.*\)\n\n## Is it ours/);
+  });
   it("Ines reads the notes", async t => {
     const w = await world(t);
     await w.land("One"); w.publish("v1.0.0", { latest: true });
