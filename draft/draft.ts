@@ -108,7 +108,9 @@ async function write(github: GitHub, made: Made): Promise<string | undefined> {
   const release = { tag_name: version, target_commitish: made.commit, name: version, body: `${whatIsNew(latest?.tag_name, changes)}\n${proofs(made)}`, draft: true };
   if (seen(await releasesOf(github)) !== seen(releases)) return AGAIN;
   if (keep && !same) for (const file of keep.assets) await gone(github, `/releases/assets/${file.id}`);      // they were made from an older commit
-  if (keep) await github.write("PATCH", `/releases/${keep.id}`, release); else await github.write("POST", "/releases", release);
+  if (!keep) await github.write("POST", "/releases", release);
+  // Another build can take this draft away after we looked. That is a change like any other: we begin again.
+  else if (await github.write("PATCH", `/releases/${keep.id}`, release).then(() => false, error => { if (error.status !== 404) throw error; return true; })) return AGAIN;
   await away(github, others);      // two runs at once, or a no from an approver, can leave two
   return version;
 }

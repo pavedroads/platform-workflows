@@ -79,6 +79,14 @@ describe("the draft", () => {
       assert.equal(lineOf(w.draft("v1.0.0").body, "Commit"), now, `round ${round}`);
     }
   });
+  it("begins again when another build takes the draft away just before it writes", async t => {
+    const w = await world(t);
+    await w.land("One");
+    w.beforeWriting(() => { w.releases.length = 0; });
+    assert.equal(await w.land("Two", ["minor"]), "v1.0.0");
+    assert.deepEqual(w.drafts(), ["v1.0.0"]);
+    assert.match(w.draft("v1.0.0").body, /- Two .*\n- One /);
+  });
   it("gives the same draft when a run is started again", async t => {
     const w = await world(t), commit = w.onMain("One");
     await refresh(w.github, made(commit), 1);
