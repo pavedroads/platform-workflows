@@ -21,7 +21,7 @@ on:
   push: {branches: [main]}
 jobs:
   app:
-    uses: pavedroads/workflows/.github/workflows/app.yml@v1.0.2
+    uses: pavedroads/workflows/.github/workflows/app.yml@v1.0.1
     permissions:
       contents: write        # the draft release
       packages: write        # the image
