@@ -103,10 +103,10 @@ export async function compare(images: Registry, image: { repo: string; digest: s
   return [...mine.keys()];
 }
 
-/** The base's own file in `images`: on today's list, as a base, not past its end, not blocked. */
+/** The base's own file in `platform-images`: on today's list, as a base, not past its end, not blocked. */
 export function mayStandOn(recipe: Recipe, file: string, blocked: string, month: string): void {
   const field = (name: string): string | undefined => file.match(new RegExp(`^${name}: *["']?([^"'\\n#]+?)["']? *(?: #.*)?$`, "m"))?.[1];
-  if (field("name") !== recipe.name) throw new Refused(`${recipe.name} is not on our list (SEC-10). The list: github.com/pavedroads/images`);
+  if (field("name") !== recipe.name) throw new Refused(`${recipe.name} is not on our list (SEC-10). The list: github.com/pavedroads/platform-images`);
   if (field("use") !== "base") throw new Refused(`${recipe.name} is on our list, but not to build on (SEC-10)`);
   const ends = field("ends");
   if (!ends || !/^\d{4}-\d\d$/.test(ends) || ends < month) throw new Refused(`${recipe.name} ended in ${ends ?? "an unknown month"}: its maker no longer mends it (SEC-10)`);

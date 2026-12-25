@@ -2,7 +2,7 @@
 export type Finding = { file?: string; line?: number; commit?: string; title: string; says: string; page: string };
 
 /** The page behind an answer, in the folder docs/ here. */
-export const page = (part: string): string => `https://github.com/pavedroads/workflows/blob/main/docs/check.md#${part}`;
+export const page = (part: string): string => `https://github.com/pavedroads/platform-workflows/blob/main/docs/check.md#${part}`;
 
 const escape = (text: string): string => text.replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A");
 const escapeField = (text: string): string => escape(text).replaceAll(":", "%3A").replaceAll(",", "%2C");

@@ -17,7 +17,7 @@ An app's `ci.yml` SHALL call the build in 13 lines: when, which version, which r
 
 ### Requirement: Every repository gets the same check
 
-`repository.yml` SHALL check every pull request of every repository, and every commit in a wiki. It SHALL fail on private things (`.github/front-door`), an action of others without its commit, a start that is not allowed (`org/github-settings`) and a broken `openspec` folder. A red check holds the merge up (`guardrails/approval`), also one of the repository's own in the same run.
+`repository.yml` SHALL check every pull request of every repository, and every commit in a wiki. It SHALL fail on private things (`.github/front-door`), an action of others without its commit, a start that is not allowed (`org/github-settings`) and a broken `openspec` folder. A red check holds the merge up (`security-guardrails/approval`), also one of the repository's own in the same run.
 
 #### Scenario: Nothing is built here
 
@@ -26,7 +26,7 @@ An app's `ci.yml` SHALL call the build in 13 lines: when, which version, which r
 
 ### Requirement: Only the first job runs the team's code
 
-The first job, `app / check`, SHALL compile, test, and hold `app.yaml` and the Dockerfile against the rules (`guardrails/rules`). For the four types (`golden-paths/component-types`) it alone runs the team's code. It MUST hold no secret and no right to write or sign. A pull request from a copy of the repository SHALL get this job only.
+The first job, `app / check`, SHALL compile, test, and hold `app.yaml` and the Dockerfile against the rules (`security-guardrails/rules`). For the four types (`platform-golden-paths/component-types`) it alone runs the team's code. It MUST hold no secret and no right to write or sign. A pull request from a copy of the repository SHALL get this job only.
 
 #### Scenario: A hacked package looks for keys
 
@@ -44,7 +44,7 @@ The second job SHALL make the image with our builder, from the files of the firs
 
 ### Requirement: The third job trusts neither of them
 
-The third job SHALL run none of the team's code, and read the Dockerfile at this commit and the image in the registry itself. Only after `workflows/base-lock` SHALL it sign the build record, and the parts list with the base in it (`specs/evidence`).
+The third job SHALL run none of the team's code, and read the Dockerfile at this commit and the image in the registry itself. Only after `platform-workflows/base-lock` SHALL it sign the build record, and the parts list with the base in it (`specs/evidence`).
 
 #### Scenario: The second job lies
 
@@ -53,7 +53,7 @@ The third job SHALL run none of the team's code, and read the Dockerfile at this
 
 ### Requirement: One merge, one image, one draft
 
-A merge SHALL give one image for all environments, and a run started again SHALL use the one signed for its commit. A run on `main` SHALL refresh the draft and its notes (`specs/release`), never back to an older commit. A draft that Pave froze (`pave/releases`) it SHALL leave alone, and begin the next. Each run leaves its request for Pave (`pave/github-link`).
+A merge SHALL give one image for all environments, and a run started again SHALL use the one signed for its commit. A run on `main` SHALL refresh the draft and its notes (`specs/release`), never back to an older commit. A draft that Pave froze (`platform-pave/releases`) it SHALL leave alone, and begin the next. Each run leaves its request for Pave (`platform-pave/github-link`).
 
 #### Scenario: A broken run
 
@@ -92,7 +92,7 @@ When a repository gets another name, a build that runs, or is started again late
 
 ### Requirement: A new version waits for Security
 
-Each version SHALL come from `main`, read by two others (`guardrails/approval`). Until Security has added it to `guardrails/build-versions.yaml`, a run that calls it SHALL fail, as one that calls a branch always does.
+Each version SHALL come from `main`, read by two others (`security-guardrails/approval`). Until Security has added it to `security-guardrails/build-versions.yaml`, a run that calls it SHALL fail, as one that calls a branch always does.
 
 #### Scenario: Dependabot is early
 

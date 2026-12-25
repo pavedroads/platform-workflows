@@ -30,6 +30,6 @@ None. This is the first change.
 ## Impact
 
 - Owner: Platform. A change here, also a robot's, needs two other readers, one from Security.
-- Leans on `images/copies` for the bases, `guardrails/rules` for accepted versions and blocked images, `specs/evidence` and `specs/release`.
-- Used by every app (`golden-paths/starter-code`), by every other repository for its check, by `pave/releases`, `pave/github-link`, and by `clusters/last-check`, which accepts both builds, for apps and tools.
+- Leans on `platform-images/copies` for the bases, `security-guardrails/rules` for accepted versions and blocked images, `specs/evidence` and `specs/release`.
+- Used by every app (`platform-golden-paths/starter-code`), by every other repository for its check, by `platform-pave/releases`, `platform-pave/github-link`, and by `platform-clusters/last-check`, which accepts both builds, for apps and tools.
 - If this repository is broken, nothing new is built anywhere. What runs goes on.

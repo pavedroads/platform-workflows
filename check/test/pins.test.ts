@@ -46,8 +46,13 @@ describe("a package of ours", () => {
   });
   for (const [what, from, says] of [
     ["another repository under our name", "github:a-stranger/specs#" + "a".repeat(40), /carries our name and comes from somewhere else/], ["a package of the store under our name", "1.0.0", /comes from somewhere else/],
-    ["another one of our repositories", "github:pavedroads/pave#" + "a".repeat(40), /comes from somewhere else/], ["a branch", "github:pavedroads/specs#main", /names no commit/], ["no commit at all", "github:pavedroads/specs", /names no commit/],
+    ["another one of our repositories", "github:pavedroads/platform-pave#" + "a".repeat(40), /comes from somewhere else/], ["a branch", "github:pavedroads/specs#main", /names no commit/], ["no commit at all", "github:pavedroads/specs", /names no commit/],
   ] as const) it(`is refused: ${what}`, () => assert.match(checkPins("package.json", packages(from), () => true)[0]!.says, says));
+  it("lives in the repository with its team in front, and the answer says so", () => {
+    const from = (repository: string) => checkPins("package.json", packages(`github:pavedroads/${repository}#${"a".repeat(40)}`, "@pavedroads/agents"), () => true).map(f => f.says);
+    assert.deepEqual(from("platform-agents"), []);
+    assert.deepEqual(from("agents"), ['@pavedroads/agents carries our name and comes from somewhere else. Write "github:pavedroads/platform-agents#<commit>".']);
+  });
   it("leaves the packages of others alone, and folders of this repository", () => {
     assert.deepEqual(checkPins("package.json", packages("github:somebody/yaml#main", "yaml"), () => false), []);
     assert.deepEqual(checkPins("package-lock.json", JSON.stringify({ packages: { portal: {}, "node_modules/@pavedroads/portal": { resolved: "portal", link: true } } }), () => false), []);

@@ -1,6 +1,6 @@
 # A tool
 
-`pave`, `golden-paths`, `workflows`, `clusters`, `guardrails`, `porthos` and `agents` are what others install. Each merge into an app makes a new version, and a tool gets one only when somebody asks for it and somebody else says yes. That yes is for exact bytes, so the signed build comes before it, and nothing comes out until then.
+`platform-pave`, `platform-golden-paths`, `platform-workflows`, `platform-clusters`, `security-guardrails`, `security-porthos` and `platform-agents` are what others install. Each merge into an app makes a new version, and a tool gets one only when somebody asks for it and somebody else says yes. That yes is for exact bytes, so the signed build comes before it, and nothing comes out until then.
 
 ## What a tool needs
 
@@ -16,7 +16,7 @@ on:
 permissions: {}
 jobs:
   tool:
-    uses: pavedroads/workflows/.github/workflows/tool.yml@v1.1.0
+    uses: pavedroads/platform-workflows/.github/workflows/tool.yml@v1.2.0
     permissions:
       contents: write        # the draft release
       packages: write        # the images
@@ -61,7 +61,7 @@ What came out stays: a tag never moves, and nobody can take a version away from 
 
 ## Without Pave
 
-Somebody from the tool's team opens Actions, `ci`, "Run workflow", on `main`. For `clusters` an owner who belongs to Security may do it too, because a flaw can't wait for a team. The summary of the run shows each image with its digest, and `clusters` can name it without a version.
+Somebody from the tool's team opens Actions, `ci`, "Run workflow", on `main`. For `platform-clusters` an owner who belongs to Security may do it too, because a flaw can't wait for a team. The summary of the run shows each image with its digest, and `platform-clusters` can name it without a version.
 
 The first version of a tool is made this way too, by an owner of the organisation. The draft and its files have to come from the same commit, so:
 
@@ -76,7 +76,7 @@ Is one of the two lines missing, or does one say no? Then start the run again.
 The page of each version shows two ways to look. The short one is for people:
 
 ```bash
-gh attestation verify pave-linux-x64.gz --owner pavedroads --signer-repo pavedroads/workflows
+gh attestation verify pave-linux-x64.gz --owner pavedroads --signer-repo pavedroads/platform-workflows
 ```
 
 It answers that our build made this file, and in which repository. `gh` has to be signed in, with any account. The strict one is for scripts. It takes only what a published version of this build signed, from `main` of that tool, at exactly that commit.

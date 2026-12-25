@@ -37,7 +37,7 @@ describe("our kinds of file", () => {
     assert.match(notes.join("\n"), /app\.yaml line \d+: This was wrong before/);
   });
   it("leaves starter code and examples alone", async t =>
-    assert.deepEqual((await checkKinds(folderWith(t, { "start/node/types/api/app.yaml": refunds.replace(/^tier:.*$/m, "tier: starter-tier") }), "golden-paths", async () => company)).found, []));
+    assert.deepEqual((await checkKinds(folderWith(t, { "start/node/types/api/app.yaml": refunds.replace(/^tier:.*$/m, "tier: starter-tier") }), "platform-golden-paths", async () => company)).found, []));
   it("asks nobody when there is no such file", async t =>
     assert.deepEqual(await checkKinds(folderWith(t, { "README.md": "hello" }), "specs", async () => { throw new Error("asked"); }), { found: [], notes: [] }));
   it("A new app", async t => {

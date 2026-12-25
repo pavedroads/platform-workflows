@@ -9,7 +9,7 @@ on_our_list seen/Dockerfile seen
 name=$(sed -n 's/^name=//p' seen/base) digest=$(sed -n 's/^digest=//p' seen/base)
 end=0
 proved seen/copy.json "oci://ghcr.io/pavedroads/images/$name@$digest" --bundle-from-oci --owner pavedroads --deny-self-hosted-runners \
-  --cert-identity https://github.com/pavedroads/images/.github/workflows/copy.yml@refs/heads/main \
+  --cert-identity https://github.com/pavedroads/platform-images/.github/workflows/copy.yml@refs/heads/main \
   --predicate-type https://pavedroads.dev/evidence/copy/v1 || end=$?
 [ "$end" != 1 ] || echo "::error title=Nothing is signed::Our signature is missing on the base $name@$digest (SEC-10)"
 [ "$end" = 0 ] || exit "$end"

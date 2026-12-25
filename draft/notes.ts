@@ -53,7 +53,7 @@ export function whatIsNew(latest: string | undefined, changes: Change[]): string
 /** How anybody can check it, and the lines that Pave reads. Always the end of the text. */
 export function proofs({ images, files, commit, signer, repository }: Made): string {
   const code = (lines: string[]): string => `\`\`\`bash\n${lines.join("\n")}\n\`\`\`\n\n`;
-  const short = files.map(f => `gh attestation verify ${f} --owner pavedroads --signer-repo pavedroads/workflows`);
+  const short = files.map(f => `gh attestation verify ${f} --owner pavedroads --signer-repo pavedroads/platform-workflows`);
   const strict = [...files, ...images.map(i => `oci://${i}`)].map(f => `gh attestation verify ${f} --repo ${repository} --cert-identity ${signer} --source-ref refs/heads/main --source-digest ${commit} --deny-self-hosted-runners`);
   const check = strict.length === 0 ? "" : `${PROOFS}\n\n${short.length > 0 ? `${code(short)}In a script, the strict way:\n\n` : ""}${code(strict)}`;
   return `${check}${images.map(i => `Image: ${i}\n`).join("")}Commit: ${commit}\n`;

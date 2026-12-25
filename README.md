@@ -1,8 +1,8 @@
-# workflows
+# platform-workflows
 
 One shared build: checks, builds once, signs, and leaves the release to Pave.
 
-Three files that every other repository calls by its version. Nobody has a key or a token here that lasts. Our clusters start only what these files signed, and the copies that [`images`](https://github.com/pavedroads/images) signed.
+Three files that every other repository calls by its version. Nobody has a key or a token here that lasts. Our clusters start only what these files signed, and the copies that [`platform-images`](https://github.com/pavedroads/platform-images) signed.
 
 | File | For whom | What it does |
 |---|---|---|
@@ -21,7 +21,7 @@ on:
   push: {branches: [main]}
 jobs:
   app:
-    uses: pavedroads/workflows/.github/workflows/app.yml@v1.1.0
+    uses: pavedroads/platform-workflows/.github/workflows/app.yml@v1.2.0
     permissions:
       contents: write        # the draft release
       packages: write        # the image
@@ -49,7 +49,7 @@ Three jobs on three machines do not trust each other. The first runs the team's 
 With Node 26:
 
 ```bash
-git clone https://github.com/pavedroads/workflows && cd workflows && npm ci --ignore-scripts
+git clone https://github.com/pavedroads/platform-workflows && cd platform-workflows && npm ci --ignore-scripts
 npm test                          # images that are not ours come to the lock in every way we know, and none passes
 node check/check.ts ../handbook   # what the check says about a repository on your computer
 ```
@@ -57,12 +57,10 @@ node check/check.ts ../handbook   # what the check says about a repository on yo
 Is an image really ours? This says that our build made it, from `main` of that app. `gh` has to be signed in, with any account:
 
 ```bash
-gh attestation verify oci://ghcr.io/pavedroads/app-api-refunds@sha256:<digest> --repo pavedroads/app-api-refunds --signer-repo pavedroads/workflows --source-ref refs/heads/main
+gh attestation verify oci://ghcr.io/pavedroads/app-api-refunds@sha256:<digest> --repo pavedroads/app-api-refunds --signer-repo pavedroads/platform-workflows --source-ref refs/heads/main
 ```
 
-An image keeps the name that its repository had on the day it was built. One from before the prefix is `ghcr.io/pavedroads/refunds`, with `--repo pavedroads/refunds`, and that stays so.
-
-Never leave `main` out: the test copy of a pull request carries our signature too, and maybe nobody has read that change yet. The page of each version has the line ready to copy, with its image and its commit. For a file of a tool: [Is it ours?](docs/tool.md#is-it-ours)
+Never leave `main` out: the test copy of a pull request carries our signature too, and maybe nobody has read that change yet. The page of each version has the line ready to copy, with its image and its commit. Take that one: a signature keeps the names that our repositories had on the day it was made. For a file of a tool: [Is it ours?](docs/tool.md#is-it-ours)
 
 With `--format json --jq '.[].verificationResult.signature.certificate.sourceRepositoryDigest'` behind it, the same line prints the commit it was built from.
 
@@ -72,7 +70,7 @@ With `--format json --jq '.[].verificationResult.signature.certificate.sourceRep
 
 ## How it is released
 
-A change needs two other readers, one of them from Security: whoever changes this repository changes what "built by us" means. A new version counts once Security has added it to [build-versions.yaml](https://github.com/pavedroads/guardrails/blob/main/build-versions.yaml), and Dependabot opens a pull request with it in every repository that has a `.github/dependabot.yml`. Pave puts that file there, from [`org`](https://github.com/pavedroads/org/blob/main/settings/dependabot.yml). Nobody has to wait for it: whoever looks after a repository may write the new version into `ci.yml` at once. A version is never moved, so going back means writing the one before into `ci.yml`.
+A change needs two other readers, one of them from Security: whoever changes this repository changes what "built by us" means. A new version counts once Security has added it to [build-versions.yaml](https://github.com/pavedroads/security-guardrails/blob/main/build-versions.yaml), and Dependabot opens a pull request with it in every repository that has a `.github/dependabot.yml`. Pave puts that file there, from [`org`](https://github.com/pavedroads/org/blob/main/settings/dependabot.yml). Nobody has to wait for it: whoever looks after a repository may write the new version into `ci.yml` at once. A version is never moved, so going back means writing the one before into `ci.yml`.
 
 ## Where the rest is written
 

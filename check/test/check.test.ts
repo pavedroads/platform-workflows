@@ -93,7 +93,7 @@ on:
   push: {branches: [main]}
 jobs:
   app:
-    uses: pavedroads/workflows/.github/workflows/app.yml@v1.0.0
+    uses: pavedroads/platform-workflows/.github/workflows/app.yml@v1.0.0
     permissions:
       contents: write        # the draft release
       packages: write        # the image
@@ -111,7 +111,7 @@ jobs:
     ["a commit of somebody's copy", { uses: `actions/checkout@${"b".repeat(40)} # v7.0.1` }, "A commit that is not this version"],
     ["a version that does not exist", { uses: `actions/checkout@${CHECKOUT} # v9.9.9` }, "A version that does not exist"],
     ["half a version", { uses: `actions/checkout@${CHECKOUT} # v7` }, "Half a version"],
-    ["our own workflow from a branch", { uses: "pavedroads/workflows/.github/workflows/app.yml@main" }, "Our own workflow without its version"],
+    ["our own workflow from a branch", { uses: "pavedroads/platform-workflows/.github/workflows/app.yml@main" }, "Our own workflow without its version"],
     ["an image without its digest", { uses: "docker://alpine:3" }, "An image without its digest"],
     ["a token that stays in the folder", { with: "{fetch-depth: 0}" }, "The token stays in the folder"],
     ["somebody's words in a script", { run: "echo ${{ github.head_ref }}" }, "Somebody's words inside a script"],
@@ -123,7 +123,7 @@ jobs:
 
   it("refuses whatever could skip our own check, and names it", t => {
     const call = (file: string, beside = ""): string => `on: {pull_request: }\npermissions: {}\njobs:\n  ours:\n    uses: ${file}\n    permissions: {contents: read}\n${beside}`;
-    const version = "pavedroads/workflows/.github/workflows/repository.yml@v1.0.0";
+    const version = "pavedroads/platform-workflows/.github/workflows/repository.yml@v1.0.0";
     for (const beside of ["if: false", "needs: other", "with: {quick: true}", "strategy: {matrix: {a: []}}"]) assert.deepEqual(title(t, call(version, `    ${beside}\n`)), ["Something stands beside our check"]);
     assert.deepEqual(title(t, call(version, "    name: our check\n")), []);
     assert.deepEqual(title(t, call("./.github/workflows/other.yml", "    if: false\n")), []);      // a file of their own is their own matter

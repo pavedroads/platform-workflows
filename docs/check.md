@@ -18,7 +18,7 @@ The check also looks at each commit of a pull request. When only an old commit h
 
 These pass: the networks of the demo (`198.18.0.0/15`, `10.213.7.0/24` and those inside its clusters), whole ranges such as `10.0.0.0/8`, `127.0.0.1`, the invented people at `pavedroads.dev` or `.example`, and GitHub's own addresses.
 
-It finds what has a known shape. It can't see a password that looks like a word, or the short name of a machine, one without a dot. Look for those yourself. If something harmless is refused, open an issue in [workflows](https://github.com/pavedroads/workflows/issues): we mend the check, and nobody goes around it.
+It finds what has a known shape. It can't see a password that looks like a word, or the short name of a machine, one without a dot. Look for those yourself. If something harmless is refused, open an issue in [`platform-workflows`](https://github.com/pavedroads/platform-workflows/issues): we mend the check, and nobody goes around it.
 
 ## Who wrote it
 

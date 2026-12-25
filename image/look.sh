@@ -6,7 +6,7 @@
 today() {
   local cards name lines=
   cards=$(mktemp -d)
-  curl -fsSL --retry 3 https://codeload.github.com/pavedroads/images/tar.gz/refs/heads/main | tar -xz -C "$cards" --strip-components=1 --wildcards 'images-main/*.yaml' || return 0
+  curl -fsSL --retry 3 https://codeload.github.com/pavedroads/platform-images/tar.gz/refs/heads/main | tar -xz -C "$cards" --strip-components=1 --wildcards 'platform-images-main/*.yaml' || return 0
   for name in $(grep -lE '^use: *base' "$cards"/*.yaml | xargs -rn1 basename | sed 's/\.yaml$//'); do
     lines+=$(node "$here/../lock/lock.ts" today "$name" || true)%0A
   done
