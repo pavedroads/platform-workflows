@@ -1,0 +1,47 @@
+# The check for every repository: nothing private in public, nothing that a stranger could misuse, no link that leads nowhere, no broken spec.
+# It reads the repository and runs nothing of it. app.yml and tool.yml call it first, every other repository calls it itself, by version.
+name: repository
+on:
+  workflow_call:
+
+permissions: {}
+
+defaults:
+  run: {shell: bash}      # stops at the first mistake, also inside a pipe
+
+jobs:
+  check:
+    # Only for our organisation. Its number counts, because a name can change hands.
+    if: github.repository_owner_id == '372887418'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    cache-mode: none
+    concurrency:
+      group: repository-${{ github.repository }}-${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    permissions:
+      contents: read
+    steps:
+      - name: Fetch the repository, with its history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {path: theirs, fetch-depth: 0, persist-credentials: false}
+      - name: Fetch our own programs, at the version that was called
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: ours
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: {node-version: 26.15.1, package-manager-cache: false}
+      - name: Fetch the few packages it needs, exactly those of our lock file
+        working-directory: ours
+        run: npm ci --ignore-scripts --omit=dev --no-audit --no-fund
+      - name: Is something private, open to strangers or broken?
+        env:
+          FROM: ${{ github.event.pull_request.base.sha || github.event.before }}
+          TO: ${{ github.event.pull_request.head.sha || github.event.after }}
+        run: |
+          range=$TO
+          if git -C theirs cat-file -e "$FROM^{commit}" 2> /dev/null; then range=$FROM..$TO; fi      # a new branch has no commit before it
+          node ours/check/check.ts theirs ${range:+"$range"}

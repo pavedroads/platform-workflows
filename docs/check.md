@@ -1,0 +1,57 @@
+# When the check says no
+
+Every repository gets this check, on each pull request and on each commit in `main`. It reads the files, the commits and what they say. It runs nothing of yours.
+
+It says where the trouble is, and never repeats what it found. Nobody can merge while it is red. In a team's wiki, where nobody has to ask, it can only tell you afterwards.
+
+## Private
+
+An address of a private network, the name of a machine, a personal e-mail address or a key stands in a file, in a commit, or in the words of a commit.
+
+**Everybody could read it from the moment it was pushed.** Taking it out does not make it secret again. So:
+
+1. A key or a token: change it now, where it came from. Then take it out here.
+2. An address or a name of a machine: take it out, and write a name in its place, such as "the machine of the demo".
+3. An e-mail address: take it out. In an example write one that ends with `.example`.
+
+The check also looks at each commit of a pull request. When only an old commit holds the private thing, make the branch again without it: `git rebase -i main`, or a new branch with the same files in one commit.
+
+These pass: the networks of the demo (`198.18.0.0/15`, `10.213.7.0/24` and those inside its clusters), whole ranges such as `10.0.0.0/8`, `127.0.0.1`, the invented people at `pavedroads.dev` or `.example`, and GitHub's own addresses.
+
+It finds what has a known shape. A password that looks like a word it can't see. If something harmless is refused, open an issue in [workflows](https://github.com/pavedroads/workflows/issues): we mend the check, and nobody goes around it.
+
+## Who wrote it
+
+Each commit carries an e-mail address, and everybody can read it. GitHub has one for you that leads to no mailbox:
+
+1. Switch on "Keep my email addresses private" at <https://github.com/settings/emails>. The page shows your address there.
+2. `git config --global user.email "<that address>"`
+3. Make the commits of this branch again: `git rebase main --exec "git commit --amend --no-edit --reset-author"`, then `git push --force-with-lease`.
+
+## Workflows
+
+A workflow is a program with rights, so a stranger must not be able to start or change it.
+
+| The check says | What to do |
+|---|---|
+| An action by its version | Write the line that the check shows. It names the commit. |
+| A commit that is not this version | Somebody may have given you a commit from their own copy. Take the line that the check shows. |
+| An action of strangers | Only actions of GitHub and our own run here. Write the commands yourself. |
+| A start that is not allowed | `push`, `pull_request`, `schedule`, `workflow_dispatch`, `repository_dispatch` and `workflow_call` may start something. A comment or an issue may not. |
+| Somebody's words inside a script | Hand them over: `env: {NAME: "${{ github.head_ref }}"}`, and in the script `"$NAME"`. |
+| The token stays in the folder | `with: {persist-credentials: false}` at `actions/checkout`. |
+| Rights that nobody chose, Too many rights | `permissions: {}` at the top, and in each job only what it needs. |
+| A job without an end | `timeout-minutes` in each job. |
+| A machine of our own | Take one of GitHub's machines. |
+
+## Links
+
+A link leads to a file or a part of a page that is not here. Links to other sites are not looked at.
+
+## Openspec
+
+The folder `openspec/` is not complete. `openspec validate --all --strict` shows the same on your computer, with version 2.1.1. "Archive would refuse" means that the title of a requirement does not match the one it wants to change.
+
+## Could not be checked
+
+GitHub or the store of packages gave no answer. It is not your mistake. Start the run again.
