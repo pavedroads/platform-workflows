@@ -40,7 +40,7 @@ With Node 26:
 
 ```bash
 git clone https://github.com/pavedroads/workflows && cd workflows && npm ci --ignore-scripts
-npm test                          # 28 strange images come to the lock, and none passes
+npm test                          # images that are not ours come to the lock in every way we know, and none passes
 node check/check.ts ../refunds    # what the check says about a repository on your computer
 ```
 

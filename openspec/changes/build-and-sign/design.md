@@ -43,13 +43,16 @@ Every app calls one shared build, and our tools have a sister of it. Both run on
 - [The lock counts the app's own layers and does not read them] → For the four types nothing of the team runs in the second job.
 - [An old version of the build has a hole, and an image it signed still runs] → Security takes that version out once the app was built again.
 
+## Seen on GitHub, 25 December 2026
+
+- The three jobs and the lock, in Java and in Node. The first two jobs get no way to ask for a signature, and GitHub answers 403 to everything they may not do.
+- An update by Dependabot may push and sign its preview, like a change of ours.
+- The automatic token writes a draft while the rule `versions` is on. Making the version is refused, for an owner too.
+- A new app's first image can be read by everybody at once.
+- The strict line refuses what a branch of this repository signed.
+
 ## Not tried yet
 
-- The three jobs and the lock in one real build.
-- Whether an update by Dependabot may push and sign a preview.
 - Whether a pull request from a copy of a repository runs with fewer rights, or stops at our 13 lines.
-- A draft written by the automatic token while the rule `versions` is on.
 - The builder's policy, still experimental, and its record for `custom`.
 - A preview that starts in its own place only, behind our sign-in.
-- Whether a new app's first image is public at once.
-- The strict line for scripts.

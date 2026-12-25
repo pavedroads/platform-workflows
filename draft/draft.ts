@@ -45,7 +45,8 @@ const after = async (github: GitHub, from: string | undefined, to: string): Prom
 
 /** The drafts that builds wrote and that Pave did not freeze. A draft of a person has no line with a commit. */
 const open = (releases: Release[]): Release[] => releases.filter(r => r.draft && !isFrozen(r.body ?? "") && lineOf(r.body ?? "", "Commit"));
-const away = async (github: GitHub, drafts: Release[]): Promise<void> => { for (const { id } of drafts) await github.ask("DELETE", `/releases/${id}`).catch(error => { if (error.status !== 404) throw error; }); };
+const gone = async (github: GitHub, path: string): Promise<void> => { await github.ask("DELETE", path).catch(error => { if (error.status !== 404) throw error; }); };
+const away = async (github: GitHub, drafts: Release[]): Promise<void> => { for (const { id } of drafts) await gone(github, `/releases/${id}`); };
 
 const AGAIN = "again";
 /** What stands in the drafts now. When it changed between reading and writing, somebody else was faster, and we begin again. */
@@ -73,6 +74,9 @@ async function write(github: GitHub, made: Made): Promise<string | undefined> {
   for (const draft of ours) if (["behind", "diverged"].includes(await compared(github, lineOf(draft.body!, "Commit")!, made.commit))) newer.push(draft);
   if (newer.length > 0) { await away(github, ours.filter(d => !newer.includes(d))); return undefined; }      // never back to an older commit
 
+  const [keep, ...others] = ours, same = keep !== undefined && lineOf(keep.body!, "Commit") === made.commit;
+  if (same && others.length === 0 && made.images.length + made.files.length === 0) return keep.tag_name;      // a tool's merge started again: the images and files of its build stay there
+
   const latest = await github.find<Release>("/releases/latest"), since = latest && taken.get(latest.tag_name);
   const commits = await after(github, since, made.commit), fresh = new Set((highest === latest?.tag_name ? commits : await after(github, taken.get(highest ?? ""), made.commit)).map(c => c.sha));
   const failed = latest ? releases.filter(r => !r.draft && r.prerelease && isVersion(r.tag_name) && compareVersions(r.tag_name, latest.tag_name) > 0).sort((a, b) => compareVersions(a.tag_name, b.tag_name)) : [];
@@ -89,8 +93,8 @@ async function write(github: GitHub, made: Made): Promise<string | undefined> {
 
   const version = nextVersion(highest, changes.filter((_, at) => fresh.has(commits[at]!.sha)).map(c => c.size));
   const release = { tag_name: version, target_commitish: made.commit, name: version, body: `${whatIsNew(latest?.tag_name, changes)}\n${proofs(made)}`, draft: true };
-  const [keep, ...others] = ours;
   if (seen(await releasesOf(github)) !== seen(releases)) return AGAIN;
+  if (keep && !same) for (const file of keep.assets) await gone(github, `/releases/assets/${file.id}`);      // they were made from an older commit
   if (keep) await github.write("PATCH", `/releases/${keep.id}`, release); else await github.write("POST", "/releases", release);
   await away(github, others);      // two runs at once, or a no from an approver, can leave two
   return version;
