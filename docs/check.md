@@ -48,6 +48,12 @@ A workflow is a program with rights, so a stranger must not be able to start or 
 
 A link leads to a file or a part of a page that is not here. Links to other sites are not looked at.
 
+## Kinds of file
+
+`app.yaml`, the file of a team, the card of an image, a skill: `specs` has a [contract](https://github.com/pavedroads/specs/tree/main/contracts) for each of our own kinds of file. The check reads yours together with the files of all other repositories as they are on `main`, so it also finds a name that nobody else knows. It says the line, what is wrong and what to write.
+
+It refuses only what your change adds. What was wrong before shows up as a note and holds nothing up.
+
 ## Openspec
 
 The folder `openspec/` is not complete. `openspec validate --all --strict` shows the same on your computer, with version 2.1.1. "Archive would refuse" means that the title of a requirement does not match the one it wants to change.
