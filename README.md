@@ -1,6 +1,6 @@
 # platform-workflows
 
-One shared build: checks, builds once, signs, and leaves the release to Pave.
+One shared build: checks, builds once, signs, and leaves the release to Pave. What it promises, and how far it is: [the spec](openspec/changes/build-and-sign/proposal.md), and [what is done and what is not](openspec/changes/build-and-sign/tasks.md).
 
 Three files that every other repository calls by its version. Nobody has a key or a token here that lasts. Our clusters start only what these files signed, and the copies that [`platform-images`](https://github.com/pavedroads/platform-images) signed.
 
