@@ -9,13 +9,17 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { GitHub, Refusal } from "./github.ts";
 import { type Change, compareVersions, isFrozen, isVersion, lineOf, type Made, nextVersion, proofs, sizeOf, whatIsNew, withProofs } from "./notes.ts";
 
-type Release = { id: number; tag_name: string; body: string | null; draft: boolean; prerelease: boolean; upload_url: string; assets: { id: number; name: string; digest?: string | null; state: string }[] };
+type Release = { id: number; tag_name: string; name: string | null; target_commitish: string; body: string | null; draft: boolean; prerelease: boolean; upload_url: string; assets: { id: number; name: string; digest?: string | null; state: string }[] };
 type Commit = { sha: string; commit: { message: string }; author: { login: string } | null };
 type Pull = { number: number; title: string; body: string | null; merged_at: string | null; merge_commit_sha: string; user: { login: string }; labels: { name: string }[]; head: { sha: string } };
 type Compared = { status: "ahead" | "behind" | "identical" | "diverged"; commits: Commit[] };
 const APPROVAL = 6385411;      // the App pave-approval: a check with this name from anybody else says nothing
 
 export class Stop extends Error { }
+
+/** All releases. GitHub forgets the number of a draft when somebody changes only its text: then it is called "untagged-…", and only its name still knows. */
+const releasesOf = async (github: GitHub): Promise<Release[]> =>
+  (await github.all<Release>("/releases?per_page=100")).map(r => r.draft && !isVersion(r.tag_name) && isVersion(r.name ?? "") ? { ...r, tag_name: r.name! } : r);
 
 /** Where `to` stands, seen from `from`. "ahead": it holds everything of `from`, and more. */
 const compared = async (github: GitHub, from: string, to: string): Promise<Compared["status"]> => from === to ? "identical" : (await github.get<Compared>(`/compare/${from}...${to}?per_page=1`)).status;
@@ -54,7 +58,7 @@ export async function refresh(github: GitHub, made: Made, wait = 4000): Promise<
     if (version === undefined) return undefined;
     if (version === AGAIN) continue;
     await sleep(wait);
-    const now = open(await github.all<Release>("/releases?per_page=100"));
+    const now = open(await releasesOf(github));
     if (now.length === 1 && lineOf(now[0]!.body!, "Commit") === made.commit) return version;
   }
   throw new Error("somebody else writes at this draft all the time");
@@ -62,7 +66,7 @@ export async function refresh(github: GitHub, made: Made, wait = 4000): Promise<
 
 /** Makes or refreshes the draft for this commit. Gives its version, or nothing when this commit is in a version or in a newer draft already. */
 async function write(github: GitHub, made: Made): Promise<string | undefined> {
-  const releases = await github.all<Release>("/releases?per_page=100");
+  const releases = await releasesOf(github);
   const taken = await used(github, releases), highest = [...taken.keys()].sort(compareVersions).at(-1);
   if (highest && await compared(github, taken.get(highest)!, made.commit) !== "ahead") return undefined;      // this commit is in that version already
   const ours = open(releases), newer: Release[] = [];
@@ -86,7 +90,7 @@ async function write(github: GitHub, made: Made): Promise<string | undefined> {
   const version = nextVersion(highest, changes.filter((_, at) => fresh.has(commits[at]!.sha)).map(c => c.size));
   const release = { tag_name: version, target_commitish: made.commit, name: version, body: `${whatIsNew(latest?.tag_name, changes)}\n${proofs(made)}`, draft: true };
   const [keep, ...others] = ours;
-  if (seen(await github.all<Release>("/releases?per_page=100")) !== seen(releases)) return AGAIN;
+  if (seen(await releasesOf(github)) !== seen(releases)) return AGAIN;
   if (keep) await github.write("PATCH", `/releases/${keep.id}`, release); else await github.write("POST", "/releases", release);
   await away(github, others);      // two runs at once, or a no from an approver, can leave two
   return version;
@@ -103,7 +107,7 @@ const sha256 = (bytes: Buffer): string => createHash("sha256").update(bytes).dig
 
 /** Puts every file at the draft, takes away what does not belong there, and reads back what GitHub stored. */
 export async function attach(github: GitHub, version: string, folder: string, made: Made): Promise<{ name: string; sha256: string }[]> {
-  const draft = (await github.all<Release>("/releases?per_page=100")).find(r => r.draft && r.tag_name === version && lineOf(r.body ?? "", "Commit") === made.commit);
+  const draft = (await releasesOf(github)).find(r => r.draft && r.tag_name === version && lineOf(r.body ?? "", "Commit") === made.commit);
   if (!draft) throw new Stop(`There is no draft ${version} for the commit ${made.commit.slice(0, 9)}.`);
   const files = made.files.map(name => { const bytes = readFileSync(join(folder, name)); return { name, bytes, sha256: sha256(bytes) }; });
   for (const old of draft.assets) await github.ask("DELETE", `/releases/assets/${old.id}`);
@@ -114,7 +118,7 @@ export async function attach(github: GitHub, version: string, folder: string, ma
     if (asset?.state !== "uploaded" || asset.digest !== `sha256:${sha256}`) throw new Stop(`${name} is not at the draft, or is not the one that was signed. ${version} stays a draft.`);
   }
   if (there.assets.length !== files.length) throw new Stop(`Something is at the draft ${version} that nobody signed. It stays a draft.`);
-  await github.write("PATCH", `/releases/${draft.id}`, { body: withProofs(there.body ?? "", made) });
+  await github.write("PATCH", `/releases/${draft.id}`, { tag_name: version, target_commitish: made.commit, name: version, draft: true, body: withProofs(there.body ?? "", made) });
   return files.map(({ name, sha256 }) => ({ name, sha256 }));
 }
 

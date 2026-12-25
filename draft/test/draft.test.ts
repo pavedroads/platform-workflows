@@ -90,6 +90,15 @@ describe("the draft", () => {
     assert.ok(!w.asked.some(a => a === `PATCH /releases/${frozen.id}`));
     assert.deepEqual(w.drafts(), ["v1.0.0", "v1.1.0"]);
   });
+  it("knows the number of a frozen draft also when GitHub forgot it", async t => {
+    const w = await world(t);
+    await w.land("One");
+    const { id, body } = w.draft("v1.0.0");
+    await w.github.write("PATCH", `/releases/${id}`, { body: `${body}Run record: R-1077\n` });
+    assert.deepEqual(w.drafts(), [`untagged-${id}`]);
+    assert.equal(await w.land("Two"), "v1.0.1");
+    assert.deepEqual(w.drafts(), [`untagged-${id}`, "v1.0.1"]);
+  });
   it("leaves a draft alone that Pave freezes while the build is reading", async t => {
     const w = await world(t);
     await w.land("One");
@@ -148,8 +157,9 @@ describe("a tool", () => {
   it("puts every file at the draft that was agreed to, with the lines that check it", async t => {
     const w = await world(t), commit = w.onMain("One"), folder = files(t, { "pave-linux-x64": "one", "pave.exe": "two" });
     await refresh(w.github, made(commit), 1);
-    w.draft("v1.0.0").body += "Run record: R-1077\n";
-    await w.github.write("POST", `/releases/${w.draft("v1.0.0").id}/assets?name=old`, Buffer.from("old"));
+    const { id, body: before } = w.draft("v1.0.0");
+    await w.github.write("PATCH", `/releases/${id}`, { body: `${before}Run record: R-1077\n` });      // and GitHub forgets its number
+    await w.github.write("POST", `/releases/${id}/assets?name=old`, Buffer.from("old"));
     const all = await attach(w.github, "v1.0.0", folder, made(commit, { files: ["pave-linux-x64", "pave.exe"] }));
     assert.deepEqual(all.map(f => f.name), ["pave-linux-x64", "pave.exe"]);
     assert.deepEqual(w.draft("v1.0.0").assets.map(a => a.name), ["pave-linux-x64", "pave.exe"]);
