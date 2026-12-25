@@ -1,13 +1,14 @@
-# New versions of the actions and packages, once a week. A package waits seven days, so that others can find out first when a new one is bad.
+# A copy of the blocks in org/settings/dependabot.yml that fit this repository. Pave makes it, so change it there.
+
 version: 2
 updates:
-  - package-ecosystem: github-actions
-    directories: [/, /image/make, /image/sign]
-    schedule: {interval: weekly, day: monday}
-    cooldown: {default-days: 7}
-    groups: {actions: {patterns: ["*"]}}
-  - package-ecosystem: npm
+  - package-ecosystem: npm # web packages, and what our own programs are built with
     directory: /
-    schedule: {interval: weekly, day: monday}
+    schedule: {interval: weekly}
     cooldown: {default-days: 7}
-    groups: {packages: {patterns: ["*"]}}
+    groups: {small: {update-types: [minor, patch]}}
+  - package-ecosystem: github-actions # the same where we make actions ourselves, all in one request. Pave takes the block that reads more
+    directories: [/, /image/make, /image/sign]
+    schedule: {interval: weekly}
+    cooldown: {default-days: 7, exclude: ["pavedroads/*"]}
+    groups: {actions: {patterns: ["*"]}}
