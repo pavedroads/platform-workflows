@@ -18,7 +18,8 @@ export function planOf(kind: string, repository: string, text = ""): Plan {
   if (typeof (says.images ?? {}) !== "object" || Array.isArray(says.images ?? {})) throw new Wrong("images: needs a name and a folder for each, for example {pave: .}");
   const images = Object.entries(says.images ?? {}).map(([name, folder]) => {
     if (!NAME.test(name) || name === "images") throw new Wrong(`"${name}" is no name for an image: small letters, digits and dashes`);
-    if (name.startsWith("app-")) throw new Wrong(`"${name}" begins like the repository of an app, and an app's image has that name. Take app- off`);
+    const front = /^(product|app)-/.exec(name)?.[0];
+    if (front) throw new Wrong(`"${name}" begins like the repository of an app, and an app's image has that name. Take ${front} off`);
     if (typeof folder !== "string" || !FOLDER.test(folder)) throw new Wrong(`${name}: "${folder}" is no folder of this repository`);
     return { name, folder };
   });

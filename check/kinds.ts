@@ -2,7 +2,7 @@
 import { checkRepository, kindOfPlace, readRepository } from "@pavedroads/specs";
 import { type Finding, page } from "./finding.ts";
 
-type Files = Record<string, string>;      // "app-api-refunds/app.yaml" and its text
+type Files = Record<string, string>;      // "product-api-refunds/app.yaml" and its text
 
 /** Refuses only what this change adds. What was wrong before is shown, and holds nothing up. `name` is the one of the repository, and main may still know an app under the one of before. */
 export async function checkKinds(folder: string, name: string, onMain: () => Promise<Files>): Promise<{ found: Finding[]; notes: string[] }> {

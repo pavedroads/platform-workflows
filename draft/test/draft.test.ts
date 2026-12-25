@@ -7,8 +7,8 @@ import { attach, mayBuild, refresh, Stop } from "../draft.ts";
 import { isFrozen, lineOf, type Made, nextVersion } from "../notes.ts";
 import { fakeGitHub } from "./fake-github.ts";
 
-const IMAGE = `ghcr.io/pavedroads/app-api-refunds@sha256:${"a".repeat(64)}`, SIGNER = "https://github.com/pavedroads/platform-workflows/.github/workflows/app.yml@refs/tags/v1.2.0";
-const made = (commit: string, more: Partial<Made> = {}): Made => ({ images: [IMAGE], files: [], commit, signer: SIGNER, repository: "pavedroads/app-api-refunds", ...more });
+const IMAGE = `ghcr.io/pavedroads/product-api-refunds@sha256:${"a".repeat(64)}`, SIGNER = "https://github.com/pavedroads/platform-workflows/.github/workflows/app.yml@refs/tags/v1.2.0";
+const made = (commit: string, more: Partial<Made> = {}): Made => ({ images: [IMAGE], files: [], commit, signer: SIGNER, repository: "pavedroads/product-api-refunds", ...more });
 
 async function world(t: TestContext) {
   const it = await fakeGitHub();

@@ -66,13 +66,13 @@ An app keeps one name, and its repository has the type in front (`org/repositori
 
 #### Scenario: A new app
 
-- **GIVEN** `org` holds `app-api-loyalty: merchants`
+- **GIVEN** `org` holds `product-api-loyalty: merchants`
 - **WHEN** its first change is merged, with `name: loyalty` in `app.yaml`
-- **THEN** its image is `ghcr.io/pavedroads/app-api-loyalty`, and the draft's line that checks it names `pavedroads/app-api-loyalty`
+- **THEN** its image is `ghcr.io/pavedroads/product-api-loyalty`, and the draft's line that checks it names `pavedroads/product-api-loyalty`
 
 #### Scenario: The wrong file
 
-- **WHEN** `app-api-loyalty` calls `tool.yml`
+- **WHEN** `product-api-loyalty` calls `tool.yml`
 - **THEN** `tool / check` says "Call app.yml here"
 
 ### Requirement: A new name of a repository stops nothing
@@ -81,12 +81,12 @@ When a repository gets another name, a build that runs, or is started again late
 
 #### Scenario: A new name in the middle of a build
 
-- **WHEN** `payments` becomes `app-api-payments` before the third job looks at the image
+- **WHEN** `app-api-payments` becomes `product-api-payments` before the third job looks at the image
 - **THEN** the image stays where it was pushed, and the draft names it there, with the name that its signature holds
 
 #### Scenario: Started again under a new name
 
-- **GIVEN** an image was signed while its repository was called `payments`
+- **GIVEN** an image was signed while its repository was called `app-api-payments`
 - **WHEN** somebody starts that run again
 - **THEN** nothing is built, and the draft names the first image
 

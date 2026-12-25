@@ -32,7 +32,7 @@ Every app calls one shared build, and our tools have a sister of it. Both run on
 
 **An image has the name of its repository, and the number says whose it is.** GitHub's store and its record know a repository, and not our app. A repository can get another name, also while it is built, and the signature keeps the one it was made under. Its number stays, and stands in the signature too. Looked at: both names, from `org`. Then the job that signs would lean on one more file, and a new repository under the old name would pass.
 
-**Our own repositories carry their team in front,** so everybody sees whose they are. A signature holds the name that this repository had on that day, so from this version on another builder stands in it. Until nothing from before runs any more, the last check in the clusters takes both (`platform-clusters/last-check`), and `specs` says which version signed under which name. The shared build itself knows today's names only.
+**The front of a name says whose a repository is:** `platform-` or `security-`, `product-` for an app, `team-` for a wiki. A signature holds the name that this repository had on that day, so from this version on another builder stands in it. Until nothing from before runs any more, the last check in the clusters takes both (`platform-clusters/last-check`), and `specs` says which version signed under which name. The shared build itself knows today's names only.
 
 **The run asks, Pave acts.** A workflow has no token for another repository, so it leaves `pave-request.json` in its run (`specs/pave-api`). Pave writes the run record's number into a draft that it froze, so the build leaves that one alone. After a no Pave takes it out, and the next run makes one draft of the two.
 

@@ -9,7 +9,7 @@ export const HOME = join(import.meta.dirname, "..", ".."), DIGEST = `sha256:${"b
 export const DOCKERFILE = `FROM ghcr.io/pavedroads/images/java-25:2026.12.25@${DIGEST}\nCOPY build/app.jar /app/\nENTRYPOINT ["/usr/bin/java", "-jar", "/app/app.jar"]\n`;
 export const CARD = "apiVersion: pavedroads.dev/v1\nkind: Image\nname: java-25\nuse: base\nends: 2099-09   # a guess\n";
 /** What `gh` says about a signature that it believes: what stands in it, and which repository made it, by GitHub's number and by the name it had then. */
-export const proof = (name: string, use: string, repository = "pavedroads/app-api-refunds", number = NUMBER): string =>
+export const proof = (name: string, use: string, repository = "pavedroads/product-api-refunds", number = NUMBER): string =>
   JSON.stringify([{ verificationResult: { statement: { predicate: { name, use } }, signature: { certificate: { sourceRepositoryIdentifier: number, sourceRepositoryURI: `https://github.com/${repository}` } } } }]);
 
 const PROGRAMS: Record<string, string> = {
@@ -60,7 +60,7 @@ export function place(t: TestContext, answers: Record<string, string | Buffer | 
     work,
     env: (more: Record<string, string> = {}): Record<string, string> => ({
       PATH: [programs, process.env["PATH"]].join(delimiter), NODE: process.execPath, ANSWERS: at, PAUSE: "0", TMPDIR: folder, GITHUB_OUTPUT: join(folder, "output"), GITHUB_STEP_SUMMARY: join(folder, "summary"),
-      GITHUB_REPOSITORY: "pavedroads/app-api-refunds", GITHUB_REPOSITORY_ID: NUMBER, GITHUB_SHA: "abc123", GITHUB_REF: "refs/heads/main", SIGNER: "https://github.com/pavedroads/platform-workflows/.github/workflows/app.yml@refs/tags/v1.2.0", ...more,
+      GITHUB_REPOSITORY: "pavedroads/product-api-refunds", GITHUB_REPOSITORY_ID: NUMBER, GITHUB_SHA: "abc123", GITHUB_REF: "refs/heads/main", SIGNER: "https://github.com/pavedroads/platform-workflows/.github/workflows/app.yml@refs/tags/v1.2.0", ...more,
     }),
     put(path: string, text: string | Buffer): void { mkdirSync(dirname(join(work, path)), { recursive: true }); writeFileSync(join(work, path), text); },
     asked: (): string => read(join(at, "asked")),

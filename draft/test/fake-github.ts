@@ -54,7 +54,7 @@ export async function fakeGitHub(led?: string, how = 307) {
   await new Promise<void>(done => server.listen(0, "127.0.0.1", done));
   const url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
   return {
-    github: new GitHub(`pavedroads/${led ?? "app-api-refunds"}`, "none", url, url, [1, 1]), url, releases, asked,
+    github: new GitHub(`pavedroads/${led ?? "product-api-refunds"}`, "none", url, url, [1, 1]), url, releases, asked,
     close: () => new Promise<void>(done => { server.closeAllConnections(); server.close(() => done()); }),
     /** A merge into main. Gives its commit. */
     merge(title: string, labels: string[] = [], body = "", pull: number | undefined = 40 + main.length): string {

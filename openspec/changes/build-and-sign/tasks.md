@@ -48,7 +48,7 @@ A task gets its tick when its whole test has passed. Each open one says what is 
   - Open: Not tried on GitHub. By hand: a version that is not on the list waits for Security.
 - [ ] 4.7 Run both starter apps, Java and Node, twenty times. See that `app / check` answers within 10 minutes each time, as the path "Ship a change" promises.
   - Open: Not tried twenty times. Four runs took 2 to 6 minutes from the first job to the last, half of it or more waiting for a machine. `app / check` itself worked for 15 to 25 seconds.
-- [x] 4.8 Give an app's image the name of its repository, and let a new name stop nothing. The test plays `app.yml` from a merge to the draft, for `app-api-loyalty`, for `payments` that becomes `app-api-payments` before the last job, and for a run that is started again after it: the draft names the image where it lies, and its line that checks it says yes. An image that another repository signed is refused, also one that has the old name now.
+- [x] 4.8 Give an app's image the name of its repository, and let a new name stop nothing. The test plays `app.yml` from a merge to the draft, for `product-api-loyalty`, for `app-api-payments` that becomes `product-api-payments` before the last job, and for a run that is started again after it: the draft names the image where it lies, and its line that checks it says yes. An image that another repository signed is refused, also one that has the old name now.
   - Seen: played with every pair of names that GitHub could give, and the question for the number asked of the real image of refunds. While GitHub itself gives a repository a new name, nobody has watched it.
 
 ## 5. Releasing a tool
