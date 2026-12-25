@@ -15,8 +15,10 @@ export class Refused extends Error { }
 const LINE = {
   from: /^FROM ghcr\.io\/pavedroads\/images\/([a-z0-9][a-z0-9.-]{0,39}):(\d{4}\.\d\d\.\d\d(?:-\d+)?)@(sha256:[0-9a-f]{64})$/,
   copy: /^COPY (build\/[A-Za-z0-9._/-]+) (\/app\/[A-Za-z0-9._/-]*)$/,
-  entrypoint: /^ENTRYPOINT (\["[A-Za-z0-9._/=:-]+"(?:, "[A-Za-z0-9._/=:-]+")*\])$/,
+  entrypoint: /^ENTRYPOINT (\["[^"\\]+"(?:, "[^"\\]+")*\])$/,
 };
+/** What a word of the start command may hold. We write that line ourselves, as a list of words, so no shell ever reads them. */
+const WORD = /^[A-Za-z0-9._/=:+@,%-]+$/;
 
 /** The one shape of a Dockerfile for api, web, worker and job. Everything else is refused, with its line. */
 export function readDockerfile(text: string): Recipe {
@@ -27,13 +29,15 @@ export function readDockerfile(text: string): Recipe {
   const copies: Recipe["copies"] = [];
   let at = 1;
   for (; at < lines.length - 1; at++) {
-    const copy = lines[at]!.match(LINE.copy) ?? refuse(at, "between FROM and ENTRYPOINT only COPY build/... /app/... may stand");
+    const copy = lines[at]!.match(LINE.copy) ?? refuse(at, "between FROM and ENTRYPOINT only COPY build/... /app/... may stand. Do this work in your build. The type custom, with a Dockerfile of your own, is not built yet");
     if (/(^|\/)\.\.(\/|$)/.test(`${copy[1]} ${copy[2]}`.replace(" ", "/"))) refuse(at, "no '..' in a path");
     copies.push({ from: copy[1]!, to: copy[2]! });
   }
   if (copies.length === 0) refuse(Math.min(1, lines.length - 1), "at least one COPY build/... /app/... is needed");
   const entry = lines[at]!.match(LINE.entrypoint) ?? refuse(at, 'the last line is ENTRYPOINT ["program", "argument"]');
-  return { base: `${HOME}${from[1]}:${from[2]}@${from[3]}`, name: from[1]!, day: from[2]!, digest: from[3]!, copies, entrypoint: JSON.parse(entry[1]!) };
+  const entrypoint = entry[1]!.slice(2, -2).split('", "'), odd = entrypoint.find(word => !WORD.test(word));
+  if (odd !== undefined) refuse(at, `"${odd}" holds a sign that may not stand in the start command. Letters, digits and . _ / = : + @ , % - may. Put anything else into a file of your app`);
+  return { base: `${HOME}${from[1]}:${from[2]}@${from[3]}`, name: from[1]!, day: from[2]!, digest: from[3]!, copies, entrypoint };
 }
 
 /** The newest copy of a base. Its tag is its day, and a second copy of the same day has a number behind it. */

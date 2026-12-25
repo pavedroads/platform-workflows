@@ -8,7 +8,7 @@
 - [ ] 1.4 Build one image for two kinds of machine with our builder, on the first copy from `images`. Compare its layers by hand: the base below, one layer for each `COPY` line.
   - Open: We build for `linux/amd64` only. Its layers were compared: the base below, one layer for each `COPY` line.
 - [ ] 1.5 Build a `custom` Dockerfile that fetches a strange image in every way we know. See that the builder's policy refuses each one, and that its record names the image when the policy is off.
-  - Open: Not built. The shared build refuses the type `custom` and says so.
+  - Open: Not built. The shared build refuses every such Dockerfile, and its answer and docs/lock.md say why.
 - [ ] 1.6 Make a copy of the repository from 1.1, and send a pull request from there. An account of our own will do, because GitHub looks at the copy and not at the person. See that only the first job starts, that it can write nothing, and that the run ends green. If our 13 lines stop it, change them before we ask anybody for a change. That a stranger's run also waits for our yes is tried in `.github` (its task 1.1).
   - Open: Only played, with the number of another organisation in the file: no job started. A real copy from outside was not tried.
 
@@ -20,7 +20,8 @@
 
 ## 3. The lock
 
-- [x] 3.1 Write the check of the Dockerfile's shape once, for the build and for `pave app check`. The test with the 27 bad files passes: each is refused with line, rule and base, and the two starter files go through.
+- [ ] 3.1 Write the check of the Dockerfile's shape once, for the build and for `pave app check`. The test with the 27 bad files passes: each is refused with line, rule and base, and the two starter files go through.
+  - Open: Here all of it is seen. But `pave app check` has a check of its own, and it says yes to files that the build refuses. `lock/dockerfiles.json` holds the files for both: done when `pave` runs them too.
 - [x] 3.2 Write the check of the base: our signature, the list, its end. The test shows each of these refused: an image pushed by hand under our name, the digest of `debian-13` or of a tool under the name `java-25`, a base that left the list, one past its end, one day that stands in `guardrails/blocked.yaml`.
 - [x] 3.3 Write the comparison of the layers. The test with the 28 strange images passes: none is signed. The same for two bases that start as root, for ten made-up images, and for one with another start command, while a good one is signed.
   - Seen: 36 images from public stores, the 28 of our trial among them, held against both bases with 1 to 12 `COPY` lines each. None passed. In `npm test` made-up ones stand in for them, so that it needs no network.
