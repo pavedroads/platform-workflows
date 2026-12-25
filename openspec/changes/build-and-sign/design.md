@@ -8,7 +8,7 @@ Every app calls one shared build, and our tools have a sister of it. Both run on
 
 **Goals:** nobody gets our signature on something we did not build, not even with a stolen laptop. A team keeps 13 lines. A no says what to do next.
 
-**Non-Goals:** whether an app is safe (`security-porthos/look`), and what the clusters accept (`platform-clusters/last-check`). We claim SLSA build level 2, not 3.
+**Non-Goals:** whether an app is safe (`security-scanning/look`), and what the clusters accept (`platform-clusters/last-check`). We claim SLSA build level 2, not 3.
 
 ## Decisions
 
