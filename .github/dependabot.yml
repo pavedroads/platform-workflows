@@ -1,0 +1,13 @@
+# New versions of the actions and packages, once a week. A package waits seven days, so that others can find out first when a new one is bad.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories: [/, /image/make, /image/sign]
+    schedule: {interval: weekly, day: monday}
+    cooldown: {default-days: 7}
+    groups: {actions: {patterns: ["*"]}}
+  - package-ecosystem: npm
+    directory: /
+    schedule: {interval: weekly, day: monday}
+    cooldown: {default-days: 7}
+    groups: {packages: {patterns: ["*"]}}
