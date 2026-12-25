@@ -11,6 +11,6 @@ gh attestation verify "oci://ghcr.io/pavedroads/images/$name@$digest" --bundle-f
   --cert-identity https://github.com/pavedroads/images/.github/workflows/copy.yml@refs/heads/main \
   --predicate-type https://pavedroads.dev/evidence/copy/v1 --format json > seen/copy.json ||
   { echo "::error title=Nothing is signed::Our signature is missing on the base $name@$digest (SEC-10)"; exit 1; }
-jq -e --arg name "$name" 'any(.[]; .verificationResult.statement.predicate | .name == $name and .use == "base")' seen/copy.json ||
+jq -e --arg name "$name" 'any(.[]; .verificationResult.statement.predicate | .name == $name and .use == "base")' seen/copy.json > /dev/null ||
   { echo "::error title=Nothing is signed::Our copy workflow made this image, but not as the base $name (SEC-10)"; exit 1; }
 node "$here/../lock/lock.ts" compare seen/Dockerfile "ghcr.io/pavedroads/$NAME" "$DIGEST"
