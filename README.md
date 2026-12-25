@@ -7,7 +7,7 @@ Three files that every other repository calls by its version. Nobody has a key o
 | File | For whom | What it does |
 |---|---|---|
 | `app.yml` | every app | checks and tests a change, makes one image from the merge, signs it, and keeps the draft of the next version ready |
-| `tool.yml` | our seven tools | the same for programs that others install, but built after the yes. See [a tool](docs/tool.md) |
+| `tool.yml` | our seven tools | the same for programs that others install, but signed only when somebody asks for a version. See [a tool](docs/tool.md) |
 | `repository.yml` | everything else | nothing private in public, no workflow that a stranger could misuse, links that lead somewhere. The other two call it first |
 
 ## An app in 13 lines

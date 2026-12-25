@@ -2,19 +2,19 @@
 
 ## Purpose
 
-How the seven tools that others install are built after the yes: pave, golden-paths, workflows, clusters, guardrails, porthos and agents.
+How the seven tools that others install are built and signed before the yes to a version: pave, golden-paths, workflows, clusters, guardrails, porthos and agents.
 
 ## ADDED Requirements
 
-### Requirement: Built after the yes, from what the yes was for
+### Requirement: Signed before the yes, from the commit that was asked for
 
-A merge SHALL only refresh the draft (`specs/release`). Pave starts the build after the yes (`pave/releases`). When `main` has moved on since Pave asked, the build SHALL stop, and Pave asks again. When the tag of this version exists, it SHALL stop too. It SHALL sign for these seven only, from `main`, and only when Pave, an owner, the tool's team or, for `clusters`, Security started it.
+A merge SHALL only refresh the draft (`specs/release`). Pave starts the signed build when somebody asks for a version, and the yes comes after it, for exactly what was signed (`pave/releases`). When `main` has moved on before the build starts, the build SHALL stop, and somebody asks again. When the tag of this version exists, it SHALL stop too. It SHALL sign for these seven only, from `main`, and only when Pave, an owner, the tool's team or, for `clusters`, Security started it.
 
 #### Scenario: One more merge
 
-- **GIVEN** Tom said yes to golden-paths v2.3.0
+- **GIVEN** Mateo asked for golden-paths v2.3.0
 - **WHEN** a change by Elin is merged before the build starts
-- **THEN** nothing is built, and Tom is asked again, with Elin's change in the list
+- **THEN** nothing is built, and the next ask has Elin's change in the list
 
 ### Requirement: Every file is signed before the version exists
 

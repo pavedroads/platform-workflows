@@ -3,7 +3,7 @@ name: ci
 on:
   pull_request:
   push: {branches: [main]}
-  repository_dispatch: {types: [release]}      # Pave starts the build after the yes
+  repository_dispatch: {types: [release]}      # Pave starts the signed build
   workflow_dispatch:                           # by hand, for a day without Pave
 
 permissions: {}

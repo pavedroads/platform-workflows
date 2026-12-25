@@ -100,10 +100,10 @@ async function write(github: GitHub, made: Made): Promise<string | undefined> {
   return version;
 }
 
-/** For a start by Pave: the yes was for one commit and one number. */
+/** For a start by Pave: it asks for one commit and one number. */
 export async function mayBuild(github: GitHub, version: string, agreed: string, commit: string): Promise<void> {
   if (!isVersion(version)) throw new Stop(`"${version}" is no version`);
-  if (agreed !== commit) throw new Stop(`Something was merged after the yes for ${version}. Nothing is built, and Pave asks again.`);
+  if (agreed !== commit) throw new Stop(`Something was merged after somebody asked for ${version}. Nothing is built. Ask again, then it is in the list.`);
   if (await github.find(`/git/ref/tags/${version}`)) throw new Stop(`${version} exists already. A number is used once.`);
 }
 

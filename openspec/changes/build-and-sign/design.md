@@ -34,7 +34,7 @@ Every app calls one shared build, and our tools have a sister of it. Both run on
 
 **The run writes the notes** from what GitHub shows: each pull request since the version that is Latest, or one on its way, and what `approval` said about it. The changes of a version that went back come first, with time and number from its page, where Pave wrote them. Looked at: GitHub's own notes, which can't say who read a change.
 
-**A tool is built from the newest commit.** Pave starts it with `repository_dispatch`, which knows no other. When something is merged before the build starts, the yes is gone. While Pave is down, its team starts it by hand, for `clusters` also the owner from Security: GitHub takes that from whoever may write.
+**A tool is built from the newest commit.** Pave starts it with `repository_dispatch`, which knows no other. When something is merged before the build starts, nothing is built, and somebody asks again. While Pave is down, its team starts it by hand, for `clusters` also the owner from Security: GitHub takes that from whoever may write.
 
 ## Risks / Trade-offs
 

@@ -159,7 +159,7 @@ describe("a tool", () => {
   };
   it("One more merge", async t => {
     const w = await world(t), agreed = w.onMain("One"), now = w.onMain("By Elin");
-    await assert.rejects(mayBuild(w.github, "v1.0.0", agreed, now), new Stop("Something was merged after the yes for v1.0.0. Nothing is built, and Pave asks again."));
+    await assert.rejects(mayBuild(w.github, "v1.0.0", agreed, now), new Stop("Something was merged after somebody asked for v1.0.0. Nothing is built. Ask again, then it is in the list."));
     await mayBuild(w.github, "v1.0.0", now, now);
   });
   it("stops when the version exists", async t => {
