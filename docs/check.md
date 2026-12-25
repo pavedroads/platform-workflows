@@ -45,6 +45,12 @@ A workflow is a program with rights, so a stranger must not be able to start or 
 | A job without an end | `timeout-minutes` in each job. |
 | A machine of our own | Take one of GitHub's machines. |
 
+## Our own packages
+
+A package whose name begins with `@pavedroads/` comes from our repository of that name, at a commit of its `main`: `"@pavedroads/specs": "github:pavedroads/specs#<commit>"`. The check looks at `package.json` and at the lock file. GitHub also hands out the commits of a stranger's copy under our name, and nobody of ours has read those.
+
+What to do: take a commit from the list that the message names, and run `npm install`, so that the lock file follows.
+
 ## Links
 
 A link leads to a file or a part of a page that is not here. Links to other sites are not looked at.
