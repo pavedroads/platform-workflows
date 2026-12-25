@@ -26,7 +26,7 @@ const readEntrypoint = (file: string): string[] => JSON.parse(file.trimEnd().spl
 
 describe("the base below, the named lines above", () => {
   let fake: Fake, recipe: Recipe;
-  const repo = "pavedroads/refunds", bases = "pavedroads/images/java-25";
+  const repo = "pavedroads/app-api-refunds", bases = "pavedroads/images/java-25";
   const settings = { User: "65532", Env: ["PATH=/usr/bin", "JAVA_VERSION=25"], WorkingDir: "/home/nonroot" };
   const start = { ...settings, Entrypoint: ["java", "-jar", "/app/app.jar"] };
   const amd = { os: "linux", architecture: "amd64" }, arm = { os: "linux", architecture: "arm64" };

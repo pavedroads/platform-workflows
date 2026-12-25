@@ -60,6 +60,36 @@ A merge SHALL give one image for all environments, and a run started again SHALL
 - **WHEN** a run broke after the signature, and Leila restarts it
 - **THEN** nothing is built, and the draft names the first image
 
+### Requirement: What GitHub makes has the repository's name
+
+An app keeps one name, and its repository has the type in front (`org/repositories`). The image, its signature and the lines on the page of a version SHALL carry the repository's name. The check SHALL ask for the app's own name in `app.yaml`, and refuse it in a repository that `org` calls otherwise.
+
+#### Scenario: A new app
+
+- **GIVEN** `org` holds `app-api-loyalty: merchants`
+- **WHEN** its first change is merged, with `name: loyalty` in `app.yaml`
+- **THEN** its image is `ghcr.io/pavedroads/app-api-loyalty`, and the draft's line that checks it names `pavedroads/app-api-loyalty`
+
+#### Scenario: The wrong file
+
+- **WHEN** `app-api-loyalty` calls `tool.yml`
+- **THEN** `tool / check` says "Call app.yml here"
+
+### Requirement: A new name of a repository stops nothing
+
+When a repository gets another name, a build that runs, or is started again later, SHALL end as it would have. The change in `org` comes first, so the check SHALL know the app under both names. The third job SHALL compare GitHub's number of the repository, which never changes, and no name. A repository with another number MUST count as another one, also when it has the old name.
+
+#### Scenario: A new name in the middle of a build
+
+- **WHEN** `payments` becomes `app-api-payments` before the third job looks at the image
+- **THEN** the image stays where it was pushed, and the draft names it there, with the name that its signature holds
+
+#### Scenario: Started again under a new name
+
+- **GIVEN** an image was signed while its repository was called `payments`
+- **WHEN** somebody starts that run again
+- **THEN** nothing is built, and the draft names the first image
+
 ### Requirement: A new version waits for Security
 
 Each version SHALL come from `main`, read by two others (`guardrails/approval`). Until Security has added it to `guardrails/build-versions.yaml`, a run that calls it SHALL fail, as one that calls a branch always does.

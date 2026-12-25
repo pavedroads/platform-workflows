@@ -152,6 +152,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: {node-version: 26.15.1, package-manager-cache: false}
       - name: The lock (SEC-10), then our signature
+        id: signed
         uses: ./.pavedroads/image/sign
         with:
           name: ${{ github.event.repository.name }}
@@ -164,9 +165,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SIGNER: https://github.com/${{ job.workflow_ref }}
-          DIGEST: ${{ fromJSON(needs.build.outputs.images)[github.event.repository.name].digest }}
+          REPOSITORY: ${{ steps.signed.outputs.repository }}      # as the signature calls it, for the line that checks it
+          IMAGE: ghcr.io/pavedroads/${{ github.event.repository.name }}@${{ fromJSON(needs.build.outputs.images)[github.event.repository.name].digest }}
         run: |
-          version=$(node .pavedroads/draft/draft.ts refresh "ghcr.io/$GITHUB_REPOSITORY@$DIGEST")
+          version=$(node .pavedroads/draft/draft.ts refresh "$IMAGE")
           if [ -n "$version" ]; then echo "The draft $version holds it."; else echo "No draft: a newer one, or a version, holds this commit already."; fi >> "$GITHUB_STEP_SUMMARY"
       - name: Ask Pave
         env:

@@ -7,6 +7,8 @@ inputs:
   digest: {description: 'What the job before says it made', required: true}
   signed: {description: '"true" when an earlier try signed it already', required: true}
   signer: {description: 'The file that signs, with its version', required: true}
+outputs:
+  repository: {description: 'This repository, as our signature calls it. It can have another name by now', value: '${{ steps.seen.outputs.repository }}'}
 runs:
   using: composite
   steps:
@@ -52,6 +54,7 @@ runs:
         sbom-path: seen/signed-parts.json
         push-to-registry: true
     - name: Look at it as a stranger would
+      id: seen
       shell: bash
       env:
         GH_TOKEN: ${{ github.token }}

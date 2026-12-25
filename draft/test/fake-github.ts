@@ -6,7 +6,8 @@ import { GitHub } from "../github.ts";
 type Release = { id: number; tag_name: string; name?: string; target_commitish: string; body: string; draft: boolean; prerelease: boolean; assets: { id: number; name: string; digest: string; state: string }[] };
 type Merge = { sha: string; title: string; labels: string[]; body: string; pull: number | undefined };
 
-export async function fakeGitHub() {
+/** `led`: the repository was `pavedroads/<this>` before, and GitHub leads whoever asks for that on, a change with 307 or with 301. */
+export async function fakeGitHub(led?: string, how = 307) {
   const main: Merge[] = [], tags = new Map<string, string>(), releases: Release[] = [], asked: string[] = [];
   let count = 0, latest: string | undefined, spoil = false, silent = false, meanwhile: (() => void) | undefined, trouble: (number | "cut")[] = [];
   const at = (sha: string): number => main.findIndex(m => m.sha === sha);
@@ -14,7 +15,8 @@ export async function fakeGitHub() {
   const server = createServer((ask, answer) => {
     const pieces: Buffer[] = [];
     ask.on("data", piece => pieces.push(piece)).on("end", () => {
-      const bytes = Buffer.concat(pieces), url = new URL(ask.url!, "http://x"), path = decodeURIComponent(url.pathname).replace("/repos/pavedroads/refunds", "");
+      const bytes = Buffer.concat(pieces), url = new URL(ask.url!, "http://x"), path = decodeURIComponent(url.pathname).replace(/^\/(repos\/pavedroads\/[a-z-]+|repositories\/7)(?=\/|$)/, "");
+      if (led && url.pathname.startsWith(`/repos/pavedroads/${led}/`)) return void answer.writeHead(ask.method === "GET" ? 301 : how, { location: `/repositories/7${path}${url.search}` }).end("{}");
       asked.push(`${ask.method} ${path}`);
       const send = (status: number, body: unknown = {}): void => void answer.writeHead(status, { "content-type": "application/json" }).end(status === 204 ? "" : JSON.stringify(body));
       const json = (): any => JSON.parse(bytes.toString()), id = Number(path.match(/^\/releases\/(?:assets\/)?(\d+)/)?.[1]), release = releases.find(r => r.id === id);
@@ -51,7 +53,7 @@ export async function fakeGitHub() {
   await new Promise<void>(done => server.listen(0, "127.0.0.1", done));
   const url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
   return {
-    github: new GitHub("pavedroads/refunds", "none", url, url, [1, 1]), releases, asked,
+    github: new GitHub(`pavedroads/${led ?? "app-api-refunds"}`, "none", url, url, [1, 1]), url, releases, asked,
     close: () => new Promise<void>(done => { server.closeAllConnections(); server.close(() => done()); }),
     /** A merge into main. Gives its commit. */
     merge(title: string, labels: string[] = [], body = "", pull: number | undefined = 40 + main.length): string {

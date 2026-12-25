@@ -30,6 +30,8 @@ jobs:
       artifact-metadata: write
 ```
 
+**From v1.1.0 on, the repository of an app is called `app-<type>-<app>`.** The app `refunds` lives in `app-api-refunds`, and its `app.yaml` says `name: refunds`. Whatever GitHub makes has the name of the repository, so the image is `ghcr.io/pavedroads/app-api-refunds`. An older repository can get such a name, also while we build: the image stays where it was pushed, nothing is built twice, and [the check](docs/check.md#the-name-of-an-app) knows both names. A version before v1.1.0 refuses the new name.
+
 The app needs a `package.json` with `test` and `build`, or a `pom.xml`. What goes into the image lies in `build/` afterwards, and the Dockerfile has [one exact shape](docs/lock.md).
 
 | When | What |
@@ -49,14 +51,16 @@ With Node 26:
 ```bash
 git clone https://github.com/pavedroads/workflows && cd workflows && npm ci --ignore-scripts
 npm test                          # images that are not ours come to the lock in every way we know, and none passes
-node check/check.ts ../refunds    # what the check says about a repository on your computer
+node check/check.ts ../handbook   # what the check says about a repository on your computer
 ```
 
 Is an image really ours? This says that our build made it, from `main` of that app. `gh` has to be signed in, with any account:
 
 ```bash
-gh attestation verify oci://ghcr.io/pavedroads/refunds@sha256:<digest> --repo pavedroads/refunds --signer-repo pavedroads/workflows --source-ref refs/heads/main
+gh attestation verify oci://ghcr.io/pavedroads/app-api-refunds@sha256:<digest> --repo pavedroads/app-api-refunds --signer-repo pavedroads/workflows --source-ref refs/heads/main
 ```
+
+An image keeps the name that its repository had on the day it was built. One from before the prefix is `ghcr.io/pavedroads/refunds`, with `--repo pavedroads/refunds`, and that stays so.
 
 Never leave `main` out: the test copy of a pull request carries our signature too, and maybe nobody has read that change yet. The page of each version has the line ready to copy, with its image and its commit. For a file of a tool: [Is it ours?](docs/tool.md#is-it-ours)
 

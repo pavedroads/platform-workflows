@@ -14,7 +14,7 @@ const list = (change: (l: any) => void = () => { }): string => {
   change(it);
   return JSON.stringify(it);
 };
-const image = { name: "ghcr.io/pavedroads/refunds", digest: D };
+const image = { name: "ghcr.io/pavedroads/app-api-refunds", digest: D };
 
 describe("the parts list", () => {
   test("names the base", () => {

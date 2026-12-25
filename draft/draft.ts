@@ -140,9 +140,9 @@ export async function attach(github: GitHub, version: string, folder: string, ma
 }
 
 if (import.meta.main) {
-  const { GITHUB_REPOSITORY = "", GITHUB_SHA = "", GH_TOKEN = "", SIGNER = "" } = process.env;
-  const github = new GitHub(GITHUB_REPOSITORY, GH_TOKEN), [word, ...rest] = process.argv.slice(2);
-  const made = (images: string[], files: string[]): Made => ({ images, files, commit: GITHUB_SHA, signer: SIGNER, repository: GITHUB_REPOSITORY });
+  const { GITHUB_REPOSITORY = "", GITHUB_SHA = "", GH_TOKEN = "", SIGNER = "", REPOSITORY, GITHUB_API_URL } = process.env;
+  const github = new GitHub(GITHUB_REPOSITORY, GH_TOKEN, GITHUB_API_URL), [word, ...rest] = process.argv.slice(2);
+  const made = (images: string[], files: string[]): Made => ({ images, files, commit: GITHUB_SHA, signer: SIGNER, repository: REPOSITORY || GITHUB_REPOSITORY });      // REPOSITORY: as the signature calls it, when it may have another name by now
   try {
     if (word === "refresh") console.log(await refresh(github, made(rest, [])) ?? "");
     else if (word === "may-build") await mayBuild(github, rest[0] ?? "", rest[1] ?? "", GITHUB_SHA);

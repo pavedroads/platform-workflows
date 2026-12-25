@@ -5,7 +5,7 @@ import { fileAtGitHub, silent } from "./ask.ts";
 const TOOLS = ["pave", "golden-paths", "workflows", "clusters", "guardrails", "porthos", "agents"];
 const PLAIN = [".github", "deployments", "handbook", "images", "org", "specs", "porthos-results"];
 
-/** What a repository is, by its name. Nobody can choose it in a pull request. */
+/** What a repository is, by its name. Nobody can choose it in a pull request. What is none of ours is an app, whether it is called app-api-loyalty or anything else. */
 export const kindOf = (name: string): "app" | "tool" | "repository" => TOOLS.includes(name) ? "tool" : PLAIN.includes(name) || name.startsWith("team-") ? "repository" : "app";
 
 /** Nothing when all is right, or what to do now. */

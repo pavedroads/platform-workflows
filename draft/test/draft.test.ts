@@ -7,8 +7,8 @@ import { attach, mayBuild, refresh, Stop } from "../draft.ts";
 import { isFrozen, lineOf, type Made, nextVersion } from "../notes.ts";
 import { fakeGitHub } from "./fake-github.ts";
 
-const IMAGE = `ghcr.io/pavedroads/refunds@sha256:${"a".repeat(64)}`, SIGNER = "https://github.com/pavedroads/workflows/.github/workflows/app.yml@refs/tags/v1.0.0";
-const made = (commit: string, more: Partial<Made> = {}): Made => ({ images: [IMAGE], files: [], commit, signer: SIGNER, repository: "pavedroads/refunds", ...more });
+const IMAGE = `ghcr.io/pavedroads/app-api-refunds@sha256:${"a".repeat(64)}`, SIGNER = "https://github.com/pavedroads/workflows/.github/workflows/app.yml@refs/tags/v1.0.0";
+const made = (commit: string, more: Partial<Made> = {}): Made => ({ images: [IMAGE], files: [], commit, signer: SIGNER, repository: "pavedroads/app-api-refunds", ...more });
 
 async function world(t: TestContext) {
   const it = await fakeGitHub();
@@ -162,6 +162,13 @@ describe("a bad minute at GitHub", () => {
     w.stumble(...answers);
     assert.equal(await w.land("One"), "v1.0.0");
     assert.deepEqual(w.drafts(), ["v1.0.0"]);
+  });
+  for (const how of [307, 301]) it(`goes on under the new name of the repository, when GitHub leads a change on with ${how}`, async t => {
+    const w = await fakeGitHub("payments", how), one = w.merge("One");
+    t.after(() => w.close());
+    assert.equal(await refresh(w.github, made(one), 1), "v1.0.0");
+    assert.equal(await refresh(w.github, made(w.merge("Two")), 1), "v1.0.0");
+    assert.deepEqual(w.releases.map(r => [r.tag_name, r.draft, /^- Two .*\n- One /m.test(r.body)]), [["v1.0.0", true, true]]);
   });
   it("gives up after the third time, and takes a no for a no", async t => {
     const w = await world(t);

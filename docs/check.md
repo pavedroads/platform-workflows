@@ -18,7 +18,7 @@ The check also looks at each commit of a pull request. When only an old commit h
 
 These pass: the networks of the demo (`198.18.0.0/15`, `10.213.7.0/24` and those inside its clusters), whole ranges such as `10.0.0.0/8`, `127.0.0.1`, the invented people at `pavedroads.dev` or `.example`, and GitHub's own addresses.
 
-It finds what has a known shape. A password that looks like a word it can't see. If something harmless is refused, open an issue in [workflows](https://github.com/pavedroads/workflows/issues): we mend the check, and nobody goes around it.
+It finds what has a known shape. It can't see a password that looks like a word, or the short name of a machine, one without a dot. Look for those yourself. If something harmless is refused, open an issue in [workflows](https://github.com/pavedroads/workflows/issues): we mend the check, and nobody goes around it.
 
 ## Who wrote it
 
@@ -60,6 +60,19 @@ A link leads to a file or a part of a page that is not here. Links to other site
 `app.yaml`, the file of a team, the card of an image, a skill: `specs` has a [contract](https://github.com/pavedroads/specs/tree/main/contracts) for each of our own kinds of file. The check reads yours together with the files of all other repositories as they are on `main`, so it also finds a name that nobody else knows. It says the line, what is wrong and what to write.
 
 It refuses only what your change adds. What was wrong before shows up as a note and holds nothing up.
+
+## The name of an app
+
+An app has one name for good, and its repository has the type in front: `loyalty` lives in `app-api-loyalty`, and `app.yaml` there says `name: loyalty`. [`repositories.yaml` in `org`](https://github.com/pavedroads/org/blob/main/repositories.yaml) ties the two together. Everybody who names the app, for example under `calls` or `openTo`, writes `loyalty`.
+
+| The check says | What to do |
+|---|---|
+| `org says loyalty lives in app-api-loyalty, and this repository is called …` | Nobody names a repository by hand. `pave app create` makes it, with its line in `org`. |
+| `the repository of a new app has its type in front` | In `org`: write the line that the check shows. |
+| `say what it was called before` | In `org`: a repository from before the prefix gets its new name with the old one beside it, `app-api-payments: {team: checkout, was: payments}`. Then links, images and signatures from before still count. |
+| `The line of … is gone` | In `org`: a line never goes. Write `retired:` and the day, or bring it back. |
+
+While a repository gets its new name, the check knows the app under both. A change that was open before needs nothing.
 
 ## Openspec
 

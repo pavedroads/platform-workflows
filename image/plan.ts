@@ -1,4 +1,4 @@
-// What does this repository make? An app makes one image with its own name. A tool says it in its tool.yaml, which two lines can fill:
+// What does this repository make? An app makes one image, with the name of its repository. A tool says it in its tool.yaml, which two lines can fill:
 //   images: {pave: ., portal: portal}     the name of each image, and the folder with its Dockerfile
 //   files: [pave.tgz]                     what `npm run build` leaves in release/
 // node image/plan.ts <app|tool> <repository> [<its tool.yaml>]     prints images=[…] and files=[…], for $GITHUB_OUTPUT, and the names and folders of the images once more by themselves
@@ -18,6 +18,7 @@ export function planOf(kind: string, repository: string, text = ""): Plan {
   if (typeof (says.images ?? {}) !== "object" || Array.isArray(says.images ?? {})) throw new Wrong("images: needs a name and a folder for each, for example {pave: .}");
   const images = Object.entries(says.images ?? {}).map(([name, folder]) => {
     if (!NAME.test(name) || name === "images") throw new Wrong(`"${name}" is no name for an image: small letters, digits and dashes`);
+    if (name.startsWith("app-")) throw new Wrong(`"${name}" begins like the repository of an app, and an app's image has that name. Take app- off`);
     if (typeof folder !== "string" || !FOLDER.test(folder)) throw new Wrong(`${name}: "${folder}" is no folder of this repository`);
     return { name, folder };
   });
