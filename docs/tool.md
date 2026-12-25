@@ -1,6 +1,6 @@
 # A tool
 
-`pave`, `golden-paths`, `workflows`, `clusters`, `guardrails`, `porthos` and `agents` are what others install. An app goes live with each merge, and a tool gets a version only after somebody said yes. So its build starts after the yes.
+`pave`, `golden-paths`, `workflows`, `clusters`, `guardrails`, `porthos` and `agents` are what others install. An app goes live with each merge, and a tool gets a version only after somebody said yes. That yes is for exact bytes, so the signed build comes before it, and nothing comes out until then.
 
 ## What a tool needs
 
@@ -11,7 +11,7 @@ name: ci
 on:
   pull_request:
   push: {branches: [main]}
-  repository_dispatch: {types: [release]}      # Pave starts the build after the yes
+  repository_dispatch: {types: [release]}      # Pave starts the signed build
   workflow_dispatch:                           # by hand, for a day without Pave
 permissions: {}
 jobs:
@@ -44,7 +44,9 @@ files: [pave.tgz]                      # what `npm run build` leaves in release/
 |---|---|
 | a pull request | `tool / check`: the check for every repository, then your tests and your build |
 | a merge | the same, and the draft of the next version is refreshed. Nothing is signed |
-| after the yes | Pave sends `release` with the version and the commit. Every image and file is signed, the files go to the draft, and the run asks for the version. If something was merged after the yes, nothing is built, and Pave asks again |
+| `pave release promote <tool>` | Pave writes its run record into the draft, so a merge from now on begins the next one, and sends `release` with the version and the commit. Every image and file is signed, the files go to the draft, and the run asks for the version. If something was merged before the build starts, nothing is built, and the next ask has it in the list |
+| then | Pave looks at every signature itself, Porthos looks at each image, and one approver of the tool's team, who did not ask, reads what comes out and agrees |
+| after the yes | Pave looks once more, puts the tag on that commit and publishes that draft. Whoever uses the tool hears of it |
 | by hand on `main` | everything is signed and stands at the draft, and nobody asks for a version |
 
 ## Without Pave

@@ -1,7 +1,7 @@
 # The build of our own tools: pave, golden-paths, workflows, clusters, guardrails, porthos and agents. A sister of app.yml, with the same jobs and the same lock.
 #   a pull request    is checked
 #   a merge           is checked, and refreshes the draft of the next version
-#   a yes             Pave starts it (repository_dispatch, type "release"): it signs every image and file, puts the files at the draft, and asks for the version
+#   an ask            Pave starts it (repository_dispatch, type "release"): it signs every image and file, puts the files at the draft, and asks for the version. The yes comes after that
 #   by hand on main   the same, but it asks for no version. For days without Pave, and for the first version of a tool
 # What a tool makes stands in its tool.yaml, see image/plan.ts. Without that file it is one file: everything in the repository, packed.
 name: tool
@@ -61,7 +61,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           CALLED: ${{ job.workflow_ref }}
         run: node "$RUNNER_TEMP/ours"/lock/version.ts tool "$GITHUB_REPOSITORY" "$CALLED"
-      - name: Is it still the commit that somebody said yes to?
+      - name: Is it still the commit that Pave asked for?
         if: github.event_name == 'repository_dispatch' && github.event.sender.login == 'pavedroads-pave[bot]'
         env:
           GH_TOKEN: ${{ github.token }}
