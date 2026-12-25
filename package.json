@@ -7,7 +7,7 @@
   "type": "module",
   "engines": { "node": ">=26" },
   "scripts": {
-    "test": "node --test \"{check,lock,draft}/test/*.test.ts\"",
+    "test": "node --test \"{check,lock,image,draft}/test/*.test.ts\"",
     "types": "tsc --noEmit"
   },
   "dependencies": {

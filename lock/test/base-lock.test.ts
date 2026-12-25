@@ -102,6 +102,8 @@ describe("first our list", () => {
   const recipe = readDockerfile(G + COPY + ENTRY);
   const file = "apiVersion: pavedroads.dev/v1\nkind: Image\nname: java-25\nuse: base\nends: 2027-09\n";
   test("passes: on the list, as a base, in time", () => mayStandOn(recipe, file, "", "2026-12"));
+  test("passes: with a remark behind a value", () => mayStandOn(recipe, file.replace("2027-09", "2027-09   # a guess, its maker names no month"), "", "2026-12"));
+  test("refused: past its end, with a remark behind it", () => assert.throws(() => mayStandOn(recipe, file.replace("2027-09", "2027-09 # 2030-01"), "", "2027-10"), /ended in 2027-09/));
   test("refused: not to build on", () => assert.throws(() => mayStandOn(recipe, file.replace("base", "tool"), "", "2026-12"), /not to build on/));
   test("refused: past its end", () => assert.throws(() => mayStandOn(recipe, file, "", "2027-10"), /ended in 2027-09/));
   test("refused: no end written", () => assert.throws(() => mayStandOn(recipe, file.replace(/ends.*/, ""), "", "2026-12"), /an unknown month/));

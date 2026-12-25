@@ -1,0 +1,169 @@
+# The one build for every app. Three jobs on three machines that do not trust each other:
+# the first runs the team's code and may do nothing, the second makes the image and can't sign, the third signs and runs nothing of the team.
+# Called by version, never by commit. It takes no setting, because GitHub's record would not show how a setting stood.
+name: app
+on:
+  workflow_call:
+
+permissions: {}
+
+defaults:
+  run: {shell: bash}      # stops at the first mistake, also inside a pipe
+
+jobs:
+  repository:
+    # Only repositories of our organisation (its number, a name can change hands), no wiki of a team, only a pull request or a merge into main.
+    if: >-
+      github.repository_owner_id == '372887418'
+      && !startsWith(github.event.repository.name, 'team-')
+      && (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
+    uses: ./.github/workflows/repository.yml      # the same commit as this file
+    permissions: {contents: read}
+
+  check:
+    needs: repository
+    # Also when the one before said no. GitHub counts a job that was skipped as passed, so this one has to run and end red.
+    if: >-
+      !cancelled()
+      && github.repository_owner_id == '372887418'
+      && !startsWith(github.event.repository.name, 'team-')
+      && (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    cache-mode: none
+    concurrency:
+      group: check-${{ github.repository }}-${{ github.event.pull_request.number || github.sha }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    permissions:
+      contents: read
+    steps:
+      - name: Did the check for every repository pass?
+        if: needs.repository.result != 'success'
+        run: |
+          echo "::error title=Look above first::The check for every repository says no. Its answer stands in the job \"repository\" of this run."
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - name: Fetch our own programs, at the version that was called
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .pavedroads
+          persist-credentials: false
+      - run: mv .pavedroads "$RUNNER_TEMP/ours"      # so that the team's programs see their own files only
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: {node-version: 26.15.1, package-manager-cache: false}
+      - name: Is this an app, and has Security added this version of the build?
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CALLED: ${{ job.workflow_ref }}
+        run: node "$RUNNER_TEMP/ours"/lock/version.ts app "$GITHUB_REPOSITORY" "$CALLED"
+      - name: Does the Dockerfile stand on one of our bases? (SEC-10)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGES: '[{"name": "${{ github.event.repository.name }}", "folder": "."}]'
+        run: bash "$RUNNER_TEMP/ours"/image/look.sh
+      - name: Does a new package have a known flaw? (warns only)
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with: {warn-only: true}
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: hashFiles('pom.xml') != ''
+        with: {distribution: temurin, java-version: '25'}
+      - name: Compile and test (Java)
+        if: hashFiles('pom.xml') != ''
+        run: mvn --batch-mode --no-transfer-progress verify
+      - name: Compile and test (Node)
+        if: hashFiles('package.json') != ''
+        run: |
+          npm ci
+          npm test
+          npm run build
+      - name: Hand on what goes into the image
+        env:
+          IMAGES: '[{"name": "${{ github.event.repository.name }}", "folder": "."}]'
+        run: bash "$RUNNER_TEMP/ours"/image/pack.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: {name: made-files, path: '${{ runner.temp }}/files.tar', if-no-files-found: error, retention-days: 1, overwrite: true}
+
+  build:
+    needs: check
+    # A pull request from a copy of the repository somewhere else ends here: nothing of a stranger is ever pushed or signed.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.id == github.event.repository.id
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    cache-mode: none
+    concurrency:
+      group: build-${{ github.repository }}-${{ github.event.pull_request.number || github.sha }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      images: ${{ steps.make.outputs.images }}
+    steps:
+      - name: Fetch our own programs, at the version that was called
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .pavedroads
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: {node-version: 26.15.1, package-manager-cache: false}
+      - id: make
+        uses: ./.pavedroads/image/make
+        with:
+          images: '[{"name": "${{ github.event.repository.name }}", "folder": "."}]'
+          signer: https://github.com/${{ job.workflow_ref }}
+
+  sign:
+    needs: build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    cache-mode: none
+    concurrency:
+      group: sign-${{ github.repository }}-${{ github.event.pull_request.number || github.sha }}
+      cancel-in-progress: false
+    permissions:
+      contents: write             # the draft release
+      packages: write             # the proofs beside the image
+      id-token: write             # the signature
+      attestations: write         # the same proofs at GitHub
+      artifact-metadata: write    # which image, where
+    steps:
+      - name: Fetch our own programs, at the version that was called
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .pavedroads
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: {node-version: 26.15.1, package-manager-cache: false}
+      - name: The lock (SEC-10), then our signature
+        uses: ./.pavedroads/image/sign
+        with:
+          name: ${{ github.event.repository.name }}
+          folder: .
+          digest: ${{ fromJSON(needs.build.outputs.images)[github.event.repository.name].digest }}
+          signed: ${{ fromJSON(needs.build.outputs.images)[github.event.repository.name].signed }}
+          signer: https://github.com/${{ job.workflow_ref }}
+      - name: Refresh the draft of the next version
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIGNER: https://github.com/${{ job.workflow_ref }}
+          DIGEST: ${{ fromJSON(needs.build.outputs.images)[github.event.repository.name].digest }}
+        run: |
+          version=$(node .pavedroads/draft/draft.ts refresh "ghcr.io/$GITHUB_REPOSITORY@$DIGEST")
+          if [ -n "$version" ]; then echo "The draft $version holds it."; else echo "No draft: a newer one, or a version, holds this commit already."; fi >> "$GITHUB_STEP_SUMMARY"
+      - name: Ask Pave
+        env:
+          ASK: ${{ github.event_name == 'push' && 'image' || 'preview' }}
+          DIGEST: ${{ fromJSON(needs.build.outputs.images)[github.event.repository.name].digest }}
+        run: jq -n --arg ask "$ASK" --arg image "$DIGEST" '{apiVersion:"pavedroads.dev/v1", kind:"Request", ask:$ask, image:$image}' > pave-request.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: {name: pave-request, path: pave-request.json, if-no-files-found: error, retention-days: 7, overwrite: true}

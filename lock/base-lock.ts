@@ -97,7 +97,7 @@ export async function compare(images: Registry, image: { repo: string; digest: s
 
 /** The base's own file in `images`: on today's list, as a base, not past its end, not blocked. */
 export function mayStandOn(recipe: Recipe, file: string, blocked: string, month: string): void {
-  const field = (name: string): string | undefined => file.match(new RegExp(`^${name}: *["']?([^"'\\n#]+?)["']? *$`, "m"))?.[1];
+  const field = (name: string): string | undefined => file.match(new RegExp(`^${name}: *["']?([^"'\\n#]+?)["']? *(?: #.*)?$`, "m"))?.[1];
   if (field("name") !== recipe.name) throw new Refused(`${recipe.name} is not on our list (SEC-10). The list: github.com/pavedroads/images`);
   if (field("use") !== "base") throw new Refused(`${recipe.name} is on our list, but not to build on (SEC-10)`);
   const ends = field("ends");

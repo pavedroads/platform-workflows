@@ -1,0 +1,112 @@
+// Keeps the draft of the next version ready: its number, what is new, which image, which commit. The job that signs calls it, on main only.
+//   node draft/draft.ts refresh [<image@digest>...]            the draft for this commit, made or refreshed. Prints its version, or nothing
+//   node draft/draft.ts may-build <version> <commit>           is this still the newest commit, and is the version not used yet?
+//   node draft/draft.ts attach <version> <folder> [<image@digest>...]   every file of the folder at the draft of this version, and nothing else
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { GitHub, Refusal } from "./github.ts";
+import { type Change, compareVersions, isFrozen, isVersion, lineOf, type Made, nextVersion, proofs, sizeOf, whatIsNew, withProofs } from "./notes.ts";
+
+type Release = { id: number; tag_name: string; body: string | null; draft: boolean; prerelease: boolean; upload_url: string; assets: { id: number; name: string; digest?: string | null; state: string }[] };
+type Commit = { sha: string; commit: { message: string }; author: { login: string } | null };
+type Pull = { number: number; title: string; body: string | null; merged_at: string | null; merge_commit_sha: string; user: { login: string }; labels: { name: string }[]; head: { sha: string } };
+type Compared = { status: "ahead" | "behind" | "identical" | "diverged"; commits: Commit[] };
+const APPROVAL = 6385411;      // the App pave-approval: a check with this name from anybody else says nothing
+
+export class Stop extends Error { }
+
+/** Where `to` stands, seen from `from`. "ahead": it holds everything of `from`, and more. */
+const compared = async (github: GitHub, from: string, to: string): Promise<Compared["status"]> => from === to ? "identical" : (await github.get<Compared>(`/compare/${from}...${to}?per_page=1`)).status;
+
+async function used(github: GitHub, releases: Release[]): Promise<Map<string, string>> {
+  const all = new Map((await github.all<{ name: string; commit: { sha: string } }>("/tags?per_page=100")).filter(t => isVersion(t.name)).map(t => [t.name, t.commit.sha]));
+  for (const { tag_name, body, draft } of releases) if (draft && isVersion(tag_name) && isFrozen(body ?? "") && !all.has(tag_name)) all.set(tag_name, lineOf(body ?? "", "Commit") ?? "");
+  return all;
+}
+
+async function changeOf(github: GitHub, { sha, commit, author }: Commit): Promise<Change> {
+  const pulls = await github.get<Pull[]>(`/commits/${sha}/pulls`), pull = pulls.find(p => p.merged_at && p.merge_commit_sha === sha) ?? pulls.find(p => p.merged_at);
+  if (!pull) return { text: commit.message.split("\n")[0]!, size: "patch", ...(author ? { writer: author.login } : {}) };
+  const checks = await github.get<{ check_runs: { app: { id: number }; output: { title: string | null } }[] }>(`/commits/${pull.head.sha}/check-runs?check_name=approval`);
+  const read = checks.check_runs.find(c => c.app.id === APPROVAL)?.output.title;
+  const size = sizeOf(pull.labels.map(l => l.name)), explains = size === "major" ? pull.body?.split(/\r?\n\s*\r?\n/)[0] : undefined;
+  return { text: pull.title, number: pull.number, writer: pull.user.login, size, ...(read ? { read } : {}), ...(explains ? { explains } : {}) };
+}
+
+/** The commits after `from`, the newest first. Without `from`: all of them. */
+const after = async (github: GitHub, from: string | undefined, to: string): Promise<Commit[]> =>
+  from ? (await github.all<Commit>(`/compare/${from}...${to}?per_page=100`, "commits")).reverse() : await github.all<Commit>(`/commits?sha=${to}&per_page=100`);
+
+/** Makes or refreshes the draft for this commit. Gives the version, or nothing when a newer run was faster. */
+export async function refresh(github: GitHub, made: Made): Promise<string | undefined> {
+  const releases = await github.all<Release>("/releases?per_page=100");
+  const taken = await used(github, releases), highest = [...taken.keys()].sort(compareVersions).at(-1);
+  if (highest && await compared(github, taken.get(highest)!, made.commit) !== "ahead") return undefined;      // this commit is in that version already
+  const ours = releases.filter(r => r.draft && !isFrozen(r.body ?? "") && lineOf(r.body ?? "", "Commit"));
+  for (const draft of ours) if (["behind", "diverged"].includes(await compared(github, lineOf(draft.body!, "Commit")!, made.commit))) return undefined;      // never back to an older commit
+
+  const latest = await github.find<Release>("/releases/latest"), since = latest && taken.get(latest.tag_name);
+  const commits = await after(github, since, made.commit), fresh = new Set((highest === latest?.tag_name ? commits : await after(github, taken.get(highest ?? ""), made.commit)).map(c => c.sha));
+  const failed = latest ? releases.filter(r => !r.draft && r.prerelease && isVersion(r.tag_name) && compareVersions(r.tag_name, latest.tag_name) > 0).sort((a, b) => compareVersions(a.tag_name, b.tag_name)) : [];
+  const before = new Map<string, string>();
+  for (const { tag_name, body } of failed) {
+    const back = body?.match(/^Went back: (.+)$/m)?.[1];      // Pave writes when, and the number that tells why
+    for (const { sha } of await after(github, since, taken.get(tag_name)!)) if (!before.has(sha)) before.set(sha, back ? `${tag_name} went back at ${back}` : `was in ${tag_name}`);
+  }
+  const changes: Change[] = [];
+  for (const [at, commit] of commits.entries()) {
+    const tried = before.get(commit.sha);
+    changes.push({ ...(at < 100 ? await changeOf(github, commit) : { text: commit.commit.message.split("\n")[0]!, size: "patch" }), ...(tried ? { before: tried } : {}) });
+  }
+
+  const version = nextVersion(highest, changes.filter((_, at) => fresh.has(commits[at]!.sha)).map(c => c.size));
+  const release = { tag_name: version, target_commitish: made.commit, name: version, body: `${whatIsNew(latest?.tag_name, changes)}\n${proofs(made)}`, draft: true };
+  const [keep, ...others] = ours;
+  const now = keep && await github.find<Release>(`/releases/${keep.id}`);
+  if (now?.draft && !isFrozen(now.body ?? "")) await github.write("PATCH", `/releases/${now.id}`, release); else await github.write("POST", "/releases", release);
+  for (const old of others) await github.ask("DELETE", `/releases/${old.id}`);      // two runs at once, or a no from an approver, can leave two
+  return version;
+}
+
+/** For a start by Pave: the yes was for one commit and one number. */
+export async function mayBuild(github: GitHub, version: string, agreed: string, commit: string): Promise<void> {
+  if (!isVersion(version)) throw new Stop(`"${version}" is no version`);
+  if (agreed !== commit) throw new Stop(`Something was merged after the yes for ${version}. Nothing is built, and Pave asks again.`);
+  if (await github.find(`/git/ref/tags/${version}`)) throw new Stop(`${version} exists already. A number is used once.`);
+}
+
+const sha256 = (bytes: Buffer): string => createHash("sha256").update(bytes).digest("hex");
+
+/** Puts every file at the draft, takes away what does not belong there, and reads back what GitHub stored. */
+export async function attach(github: GitHub, version: string, folder: string, made: Made): Promise<{ name: string; sha256: string }[]> {
+  const draft = (await github.all<Release>("/releases?per_page=100")).find(r => r.draft && r.tag_name === version && lineOf(r.body ?? "", "Commit") === made.commit);
+  if (!draft) throw new Stop(`There is no draft ${version} for the commit ${made.commit.slice(0, 9)}.`);
+  const files = made.files.map(name => { const bytes = readFileSync(join(folder, name)); return { name, bytes, sha256: sha256(bytes) }; });
+  for (const old of draft.assets) await github.ask("DELETE", `/releases/assets/${old.id}`);
+  for (const { name, bytes } of files) await github.write("POST", `${github.uploads}/repos/${github.repository}/releases/${draft.id}/assets?name=${encodeURIComponent(name)}`, bytes);
+  const there = await github.get<Release>(`/releases/${draft.id}`);
+  for (const { name, sha256 } of files) {
+    const asset = there.assets.find(a => a.name === name);
+    if (asset?.state !== "uploaded" || asset.digest !== `sha256:${sha256}`) throw new Stop(`${name} is not at the draft, or is not the one that was signed. ${version} stays a draft.`);
+  }
+  if (there.assets.length !== files.length) throw new Stop(`Something is at the draft ${version} that nobody signed. It stays a draft.`);
+  await github.write("PATCH", `/releases/${draft.id}`, { body: withProofs(there.body ?? "", made) });
+  return files.map(({ name, sha256 }) => ({ name, sha256 }));
+}
+
+if (import.meta.main) {
+  const { GITHUB_REPOSITORY = "", GITHUB_SHA = "", GH_TOKEN = "", SIGNER = "" } = process.env;
+  const github = new GitHub(GITHUB_REPOSITORY, GH_TOKEN), [word, ...rest] = process.argv.slice(2);
+  const made = (images: string[], files: string[]): Made => ({ images, files, commit: GITHUB_SHA, signer: SIGNER, repository: GITHUB_REPOSITORY });
+  try {
+    if (word === "refresh") console.log(await refresh(github, made(rest, [])) ?? "");
+    else if (word === "may-build") await mayBuild(github, rest[0] ?? "", rest[1] ?? "", GITHUB_SHA);
+    else if (word === "attach") console.log(JSON.stringify(await attach(github, rest[0] ?? "", rest[1] ?? "", made(rest.slice(2), readdirSync(rest[1] ?? "").sort()))));
+    else throw new Error(`nobody knows the word "${word}"`);
+  } catch (error) {
+    const stop = error instanceof Stop, says = (error as Error).message.replaceAll("%", "%25").replaceAll("\n", "%0A");
+    console.error(`::error title=${stop ? "No version" : error instanceof Refusal ? "GitHub did not do it. Start the run again" : "The draft could not be made"}::${says}`);
+    process.exitCode = stop ? 1 : 2;
+  }
+}
