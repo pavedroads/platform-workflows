@@ -9,7 +9,7 @@ type Merge = { sha: string; title: string; labels: string[]; body: string; pull:
 /** `led`: the repository was `pavedroads/<this>` before, and GitHub leads whoever asks for that on, a change with 307 or with 301. */
 export async function fakeGitHub(led?: string, how = 307) {
   const main: Merge[] = [], tags = new Map<string, string>(), releases: Release[] = [], asked: string[] = [];
-  let count = 0, latest: string | undefined, spoil = false, silent = false, meanwhile: (() => void) | undefined, trouble: (number | "cut")[] = [];
+  let count = 0, latest: string | undefined, spoil = false, silent = false, meanwhile: (() => void) | undefined, justBefore: (() => void) | undefined, trouble: (number | "cut")[] = [];
   const at = (sha: string): number => main.findIndex(m => m.sha === sha);
   const commit = (m: Merge) => ({ sha: m.sha, commit: { message: `${m.title}\n\nMore` }, author: { login: "leila-haddad" } });
   const server = createServer((ask, answer) => {
@@ -18,6 +18,7 @@ export async function fakeGitHub(led?: string, how = 307) {
       const bytes = Buffer.concat(pieces), url = new URL(ask.url!, "http://x"), path = decodeURIComponent(url.pathname).replace(/^\/(repos\/pavedroads\/[a-z-]+|repositories\/7)(?=\/|$)/, "");
       if (led && url.pathname.startsWith(`/repos/pavedroads/${led}/`)) return void answer.writeHead(ask.method === "GET" ? 301 : how, { location: `/repositories/7${path}${url.search}` }).end("{}");
       asked.push(`${ask.method} ${path}`);
+      if (ask.method === "PATCH") { justBefore?.(); justBefore = undefined; }
       const send = (status: number, body: unknown = {}): void => void answer.writeHead(status, { "content-type": "application/json" }).end(status === 204 ? "" : JSON.stringify(body));
       const json = (): any => JSON.parse(bytes.toString()), id = Number(path.match(/^\/releases\/(?:assets\/)?(\d+)/)?.[1]), release = releases.find(r => r.id === id);
       const [, from, to] = path.match(/^\/compare\/(\w+)\.\.\.(\w+)$/) ?? [], [mood] = trouble.splice(0, 1);
@@ -73,6 +74,8 @@ export async function fakeGitHub(led?: string, how = 307) {
     stumble(...answers: (number | "cut")[]): void { trouble = answers; },
     /** Somebody else does this once, while a build is reading. */
     whileReading(does: () => void): void { meanwhile = does; },
+    /** Somebody else does this once, just before a build changes a draft. */
+    beforeWriting(does: () => void): void { justBefore = does; },
     /** pave-approval has only asked so far, and nobody said yes. */
     nobodySaidYes(): void { silent = true; },
   };
