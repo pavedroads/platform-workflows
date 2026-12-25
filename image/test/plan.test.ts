@@ -1,8 +1,14 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { place } from "./stand-in.ts";
 import { planOf } from "../plan.ts";
 
 describe("what a repository makes", () => {
+  it("is handed on by name, and the folder of each name beside it", t => {
+    const p = place(t, {});
+    p.put("tool.yaml", "images: {pave: ., portal: portal}\n");
+    assert.equal(p.ran(process.execPath, "image/plan.ts", ["tool", "pave", "tool.yaml"]).says, `images=[{"name":"pave","folder":"."},{"name":"portal","folder":"portal"}]\nfiles=[]\nnames=["pave","portal"]\nfolders={"pave":".","portal":"portal"}\n`);
+  });
   it("an app is one image with its own name, whatever stands in a tool.yaml", () =>
     assert.deepEqual(planOf("app", "refunds", "images: {payments: .}"), { images: [{ name: "refunds", folder: "." }], files: [] }));
   it("a tool says it, and one without a file makes neither", () => {

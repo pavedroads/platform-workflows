@@ -36,7 +36,9 @@ jobs:
         with: {node-version: 26.15.1, package-manager-cache: false}
       - name: Fetch the few packages it needs, exactly those of our lock file
         working-directory: ours
-        run: npm ci --ignore-scripts --omit=dev --no-audit --no-fund
+        run: |
+          npm ci --ignore-scripts --omit=dev --no-audit --no-fund ||
+            { echo "::error title=Could not be checked. Start the run again::The store of packages gave no answer to our own program. It is not your mistake."; exit 2; }
       - name: Is something private, open to strangers or broken?
         env:
           FROM: ${{ github.event.pull_request.base.sha || github.event.before }}

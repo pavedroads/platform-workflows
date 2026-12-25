@@ -42,8 +42,8 @@ files: [pave.tgz]                      # what `npm run build` leaves in release/
 
 | When | What |
 |---|---|
-| a pull request | `tool / check`: the check for every repository, then your tests and your build |
-| a merge | the same, and the draft of the next version is refreshed. Nothing is signed |
+| a pull request | `tool / check`: the check for every repository, then your tests and your build. `draft`, `build`, `sign` and `sign the files` are grey here, and that is right |
+| a merge | the same, and the draft of the next version is refreshed. Nothing is signed. Merges are checked one after the other. When they come fast, only the newest waits and the ones between say "cancelled": its draft holds them all |
 | `pave release promote <tool>` | Pave writes its run record into the draft, so a merge from now on begins the next one, and sends `release` with the version and the commit. Every image and file is signed, the files go to the draft, and the run asks for the version. If something was merged before the build starts, nothing is built, and the next ask has it in the list |
 | then | Pave looks at every signature itself, Porthos looks at each image, and one approver of the tool's team, who did not ask, reads what comes out and agrees |
 | after the yes | Pave looks once more, puts the tag on that commit and publishes that draft. Whoever uses the tool hears of it |
