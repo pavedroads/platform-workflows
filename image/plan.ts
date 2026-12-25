@@ -1,7 +1,7 @@
 // What does this repository make? An app makes one image with its own name. A tool says it in its tool.yaml, which two lines can fill:
 //   images: {pave: ., portal: portal}     the name of each image, and the folder with its Dockerfile
 //   files: [pave.tgz]                     what `npm run build` leaves in release/
-// node image/plan.ts <app|tool> <repository> [<its tool.yaml>]     prints images=[…] and files=[…], for $GITHUB_OUTPUT
+// node image/plan.ts <app|tool> <repository> [<its tool.yaml>]     prints images=[…] and files=[…], for $GITHUB_OUTPUT, and the names and folders of the images once more by themselves
 import { existsSync, readFileSync } from "node:fs";
 import { parse } from "yaml";
 
@@ -34,7 +34,7 @@ if (import.meta.main) {
   const [kind = "", repository = "", file = ""] = process.argv.slice(2);
   try {
     const { images, files } = planOf(kind, repository, file && existsSync(file) ? readFileSync(file, "utf8") : "");
-    console.log(`images=${JSON.stringify(images)}\nfiles=${JSON.stringify(files)}`);
+    console.log(`images=${JSON.stringify(images)}\nfiles=${JSON.stringify(files)}\nnames=${JSON.stringify(images.map(i => i.name))}\nfolders=${JSON.stringify(Object.fromEntries(images.map(i => [i.name, i.folder])))}`);
   } catch (error) {
     console.error(`::error title=tool.yaml::${(error as Error).message.replaceAll("%", "%25").replaceAll("\n", "%0A")}`);
     process.exitCode = 1;

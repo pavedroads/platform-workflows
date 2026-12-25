@@ -61,4 +61,6 @@ The folder `openspec/` is not complete. `openspec validate --all --strict` shows
 
 ## Could not be checked
 
-GitHub or the store of packages gave no answer. It is not your mistake. Start the run again.
+GitHub or the store of packages gave no answer. It is not your mistake. Start the run again: open the run and press "Re-run all jobs". "Re-run failed jobs" is quicker, and works on the same day only, because the files that one job hands to the next are kept for a day.
+
+A red `app / check` or `tool / check` with "Your build or your tests said no" is one of yours, with one exception. When the words above it say 429 or E429, the store of packages (npm's or Maven's) turned our machine away, because many asked at once. Wait ten minutes, then "Re-run all jobs".

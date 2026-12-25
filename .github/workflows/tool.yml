@@ -13,6 +13,11 @@ permissions: {}
 defaults:
   run: {shell: bash}
 
+# Two starts by hand for one commit come one after the other, so that the second finds the signed images of the first and makes no others.
+concurrency:
+  group: tool-${{ github.repository }}-${{ (github.event_name == 'workflow_dispatch' || github.event_name == 'repository_dispatch') && github.sha || github.run_id }}
+  cancel-in-progress: false
+
 jobs:
   repository:
     if: >-
@@ -33,16 +38,18 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     cache-mode: none
-    concurrency:
-      group: check-${{ github.repository }}-${{ github.event.pull_request.number || github.run_id }}
+    concurrency:      # for main one after the other: the one that works ends, and of those that wait only the newest stays. So the draft moves on, however fast the merges come
+      group: check-${{ github.repository }}-${{ github.event.pull_request.number || (github.event_name == 'push' && 'main') || github.run_id }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     permissions:
       contents: read
     steps:
       - name: Did the check for every repository pass?
         if: needs.repository.result != 'success'
+        env: {ENDED: '${{ needs.repository.result }}'}
         run: |
-          echo "::error title=Look above first::The check for every repository says no. Its answer stands in the job \"repository\" of this run."
+          if [ "$ENDED" = failure ]; then echo "::error title=Look above first::The check for every repository did not pass. Its answer stands in the job \"repository / check\" of this run."
+          else echo "::error title=Start the run again::The check for every repository was stopped before it had an answer. It is not your mistake. Press \"Re-run all jobs\"."; fi
           exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
@@ -71,7 +78,8 @@ jobs:
       - name: What does this tool make?
         id: plan
         run: |
-          npm ci --prefix "$RUNNER_TEMP/ours" --ignore-scripts --omit=dev --no-audit --no-fund
+          npm ci --prefix "$RUNNER_TEMP/ours" --ignore-scripts --omit=dev --no-audit --no-fund ||
+            { echo "::error title=Could not be checked. Start the run again::The store of packages gave no answer to our own program. It is not your mistake."; exit 2; }
           node "$RUNNER_TEMP/ours"/image/plan.ts tool "${GITHUB_REPOSITORY#*/}" tool.yaml | tee -a "$GITHUB_OUTPUT"
       - name: Does each Dockerfile stand on one of our bases? (SEC-10)
         env:
@@ -79,12 +87,16 @@ jobs:
           IMAGES: ${{ steps.plan.outputs.images }}
         run: bash "$RUNNER_TEMP/ours"/image/look.sh
       - name: Test it, and build it
+        id: node
         if: hashFiles('package.json') != ''
         run: |
           npm ci
           npm run types --if-present
           npm test
           npm run build --if-present
+      - name: Whose no is it?
+        if: failure() && (steps.node.conclusion == 'failure')
+        run: echo "::error title=Your build or your tests said no::Their words stand above. Do you read 429 or E429 there? Then the store of packages is busy, and it is not your mistake. Wait ten minutes, and press \"Re-run all jobs\"."
       - name: Hand on what goes into the images, and the files
         env:
           IMAGES: ${{ steps.plan.outputs.images }}
@@ -136,6 +148,8 @@ jobs:
       packages: write
     outputs:
       list: ${{ steps.plan.outputs.images }}
+      names: ${{ steps.plan.outputs.names }}
+      folders: ${{ steps.plan.outputs.folders }}
       files: ${{ steps.plan.outputs.files }}
       images: ${{ steps.make.outputs.images || '{}' }}
     steps:
@@ -152,7 +166,8 @@ jobs:
         id: plan
         env: {GH_TOKEN: '${{ github.token }}'}
         run: |
-          npm ci --prefix .pavedroads --ignore-scripts --omit=dev --no-audit --no-fund
+          npm ci --prefix .pavedroads --ignore-scripts --omit=dev --no-audit --no-fund ||
+            { echo "::error title=Could not be checked. Start the run again::The store of packages gave no answer to our own program. It is not your mistake."; exit 2; }
           gh api "repos/$GITHUB_REPOSITORY/git/trees/$GITHUB_SHA" --jq '.tree[] | select(.path == "tool.yaml") | .sha' > tool.sha
           if [ -s tool.sha ]; then gh api "repos/$GITHUB_REPOSITORY/git/blobs/$(cat tool.sha)" -H 'Accept: application/vnd.github.raw+json' > tool.yaml; fi
           node .pavedroads/image/plan.ts tool "${GITHUB_REPOSITORY#*/}" tool.yaml | tee -a "$GITHUB_OUTPUT"
@@ -166,13 +181,12 @@ jobs:
     if: needs.build.outputs.list != '[]'
     strategy:
       fail-fast: false
-      matrix: {image: '${{ fromJSON(needs.build.outputs.list) }}'}
-    name: sign ${{ matrix.image.name }}
+      matrix: {image: '${{ fromJSON(needs.build.outputs.names) }}'}      # no name for this job: GitHub would show it letter for letter where nothing is signed
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     cache-mode: none
     concurrency:
-      group: sign-${{ github.repository }}-${{ github.sha }}-${{ matrix.image.name }}
+      group: sign-${{ github.repository }}-${{ github.sha }}-${{ matrix.image }}
       cancel-in-progress: false
     permissions:
       contents: read
@@ -193,10 +207,10 @@ jobs:
       - name: The lock (SEC-10), then our signature
         uses: ./.pavedroads/image/sign
         with:
-          name: ${{ matrix.image.name }}
-          folder: ${{ matrix.image.folder }}
-          digest: ${{ fromJSON(needs.build.outputs.images)[matrix.image.name].digest }}
-          signed: ${{ fromJSON(needs.build.outputs.images)[matrix.image.name].signed }}
+          name: ${{ matrix.image }}
+          folder: ${{ fromJSON(needs.build.outputs.folders)[matrix.image] }}
+          digest: ${{ fromJSON(needs.build.outputs.images)[matrix.image].digest }}
+          signed: ${{ fromJSON(needs.build.outputs.images)[matrix.image].signed }}
           signer: https://github.com/${{ job.workflow_ref }}
 
   version:
