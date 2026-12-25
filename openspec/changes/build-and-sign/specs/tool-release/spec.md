@@ -1,0 +1,71 @@
+# Spec Delta
+
+## Purpose
+
+How the seven tools that others install are built after the yes: pave, golden-paths, workflows, clusters, guardrails, porthos and agents.
+
+## ADDED Requirements
+
+### Requirement: Built after the yes, from what the yes was for
+
+A merge SHALL only refresh the draft (`specs/release`). Pave starts the build after the yes (`pave/releases`). When `main` has moved on since Pave asked, the build SHALL stop, and Pave asks again. When the tag of this version exists, it SHALL stop too. It SHALL sign for these seven only, from `main`, and only when Pave, an owner or the tool's team started it, because whatever it signs passes for ours.
+
+#### Scenario: One more merge
+
+- **GIVEN** Tom said yes to golden-paths v2.3.0
+- **WHEN** a change by Elin is merged before the build starts
+- **THEN** nothing is built, and Tom is asked again, with Elin's change in the list
+
+### Requirement: Every file is signed before the version exists
+
+The build SHALL have the same three jobs and the same lock as an app's (`workflows/app-build`, `workflows/base-lock`). It SHALL attach every file to the draft and sign each one, and only then ask Pave to make the version. When one is missing or was exchanged, the draft SHALL stay a draft.
+
+#### Scenario: One file breaks
+
+- **GIVEN** a new `pave` for Linux, macOS and Windows
+- **WHEN** the file for Windows can't be built
+- **THEN** no version comes out, and `pave release status pave` says why
+
+### Requirement: Without Pave it is signed, and gets no version
+
+While Pave is down, somebody from the tool's team SHALL be able to start the build by hand. It signs what is on `main`, and asks for no version. No cluster takes it without a permit (`guardrails/approval`).
+
+#### Scenario: Pave can't start
+
+- **GIVEN** Pave is down, and the change that mends it is on `main`
+- **WHEN** Elin starts the build by hand
+- **THEN** its image is signed, and `clusters` can name it without a version
+
+### Requirement: Whoever installs a file can check it
+
+The page of each version SHALL show two lines that check a file: a short one, and a strict one for scripts, which SHALL take only what a published version of our build signed, from `main` of that tool.
+
+#### Scenario: Owen installs pave
+
+- **WHEN** Owen types `gh attestation verify pave.tgz --owner pavedroads --signer-repo pavedroads/workflows`
+- **THEN** the answer says that our build made it, and from which commit
+
+#### Scenario: Signed from a branch
+
+- **GIVEN** a thief with a laptop of Platform signed a file from a branch of `workflows`
+- **WHEN** a script checks it with the strict line
+- **THEN** it is refused
+
+### Requirement: A bad version is replaced, never mended
+
+What was published stays (`specs/release`), so a newer version mends it. Until then the one before SHALL work as it did.
+
+#### Scenario: Back to the one before
+
+- **GIVEN** v1.5.0 of the shared build breaks the checks of payouts
+- **WHEN** Chloe writes v1.4.2 into its `ci.yml` again
+- **THEN** payouts builds as before
+
+### Requirement: The first version is made by hand
+
+Before there is a Pave, an owner of the organisation SHALL publish each tool's first version by hand, from `main`, built and signed as always. For `workflows` nothing can sign yet, so Security compares it with `main`. Then the rule `versions` goes on (`org/github-settings`).
+
+#### Scenario: The first pave
+
+- **WHEN** an owner has published `pave` v1.0.0 by hand
+- **THEN** its files pass the same check as later ones

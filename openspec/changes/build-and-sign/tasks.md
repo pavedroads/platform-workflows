@@ -1,0 +1,49 @@
+# Tasks
+
+## 1. Try what nobody has tried
+
+- [ ] 1.1 In one of our own repositories, call three small jobs with the 13 lines. See that the first two are refused when they ask for a signature, and that the signature of the third names `app.yml` and its version. Write down whether everybody can read the first image of a new repository at once, or an owner has to open it by hand.
+- [ ] 1.2 Let Dependabot send an update. See whether its run may push and sign a preview. If not, let that run end after the first job, still green, because a red one holds the merge up, and write down that updates are tested without a preview.
+- [ ] 1.3 Refresh a draft with the automatic token while the rule `versions` is on. See that the draft changes, and that making the version is refused.
+- [ ] 1.4 Build one image for two kinds of machine with our builder, on the first copy from `images`. Compare its layers by hand: the base below, one layer for each `COPY` line.
+- [ ] 1.5 Build a `custom` Dockerfile that fetches a strange image in every way we know. See that the builder's policy refuses each one, and that its record names the image when the policy is off.
+- [ ] 1.6 Make a copy of the repository from 1.1, and send a pull request from there. An account of our own will do, because GitHub looks at the copy and not at the person. See that only the first job starts, that it can write nothing, and that the run ends green. If our 13 lines stop it, change them before we ask anybody for a change. That a stranger's run also waits for our yes is tried in `.github` (its task 1.1).
+
+## 2. The check for every repository
+
+- [ ] 2.1 Write `repository.yml`. The test gives it a key, an address of a private network, a personal e-mail address in a file and one behind a commit, an action by its version, a start by a comment, by an issue and by `pull_request_target`, a broken `openspec` folder, and one that `openspec` lets through with the remark "Archive would refuse". It fails on each, names the line or the commit, repeats no private thing in its log, and lets GitHub's own addresses and the invented ones in our examples through.
+- [ ] 2.2 By hand, by an owner: make the first version of `workflows`, because every repository calls it by version. Nothing can sign it yet, so compare it with its commit on `main`, and add it to `guardrails/build-versions.yaml`. See that this version checks the next pull request in `handbook`, and a commit straight to `main` in a team's wiki. Until the rule `versions` is on, an owner makes the next ones too.
+
+## 3. The lock
+
+- [ ] 3.1 Write the check of the Dockerfile's shape once, for the build and for `pave app check`. The test with the 27 bad files passes: each is refused with line, rule and base, and the two starter files go through.
+- [ ] 3.2 Write the check of the base: our signature, the list, its end. The test shows each of these refused: an image pushed by hand under our name, the digest of `debian-13` or of a tool under the name `java-25`, a base that left the list, one past its end, one day that stands in `guardrails/blocked.yaml`.
+- [ ] 3.3 Write the comparison of the layers. The test with the 28 strange images passes: none is signed. The same for two bases that start as root, for ten made-up images, and for one with another start command, while a good one is signed.
+- [ ] 3.4 Write the lock for `custom`. A strange image that only helped during the build is refused, and the answer names it.
+- [ ] 3.5 Read exceptions. The test shows payouts signed on the extra image, refunds refused on the same one, and payouts refused on the day after the end.
+- [ ] 3.6 Switch the registry off, and let it give one wrong answer. See that nothing is signed both times.
+- [ ] 3.7 Write the page behind each answer. Test it later with a person who does not know the lock: they mend their Dockerfile without a question.
+
+## 4. The shared build
+
+- [ ] 4.1 Write `app.yml`: the check of `repository.yml`, then its three jobs. The test package that looks for secrets, for a way to push and for a way to sign finds none of them. A pull request with an invented key turns `app / check` red, and not skipped. One with a new package that has a known flaw gets a warning and passes.
+- [ ] 4.2 Call it from a team's wiki and with other events, and later, by hand, from outside the organisation: no job starts. Leave a changed library in GitHub's shared store from a branch, and see that it is not in the image from `main`.
+- [ ] 4.3 Let the second job hand over a strange image: the third refuses it. With the right one, compare the base in the signed parts list with the one in the Dockerfile.
+- [ ] 4.4 Break a run after the signature and start it again. See the same digest, and that nothing was built.
+- [ ] 4.5 Merge a `patch` and a `minor`. See one draft with the right number, and notes in the form of `specs/release`. Start the older run again, and see that the draft does not go back. Then write the number of a run record into it, as Pave does when it freezes one, and merge once more. See the frozen draft as it was, and beside it a new one with the next number. Take the number out, as Pave does after a no, and merge again: see one draft that holds everything. Mark a version as gone back, and see its changes first in the next notes, with time and number.
+- [ ] 4.6 Move a test app to a version that is not in `guardrails/build-versions.yaml`. `app / check` says so, and passes once it is added.
+- [ ] 4.7 Run both starter apps, Java and Node, twenty times. See that `app / check` answers within 10 minutes each time, as the path "Ship a change" promises.
+
+## 5. Releasing a tool
+
+- [ ] 5.1 Write `tool.yml` and build a practice tool with three files, which stands beside the seven for this test only. See that it asks for a version only when all three are signed, and that a file which is broken or was exchanged leaves only the draft. Call it from a wiki, from an app and from a branch of the tool, start it with the account of another team, and see that nothing is signed. Then block one more image in `guardrails` and measure: the package that `clusters` builds from it is signed within two minutes, so that `clusters/delivery` can keep its five.
+- [ ] 5.2 By hand, by an owner: make the first version of each of the other six tools as soon as its build passes. Compare each with its commit on `main`. After the last one the rule `versions` goes on, and the next try by hand is refused.
+- [ ] 5.3 Merge a change after Pave asked, then start a build for a version that exists. See that it stops both times and says why. Switch Pave off and start one by hand: see a signed image, and no version, also once Pave is back.
+- [ ] 5.4 Check a file with both lines on its page, on GitHub's machines with Linux, macOS and Windows. Change one letter in it: both refuse it. Sign a file from a branch of `workflows`, and see that the strict line refuses it.
+
+## 6. Together with Pave and the yes
+
+- [ ] 6.1 Leave `pave-request.json` in the run. With `pave/github-link`, see that the image reaches development, and that nothing happens when the lock said no. With `guardrails/approval`, see that no merge goes past these: a red `repository.yml` in `handbook`, one that a change took out of its run, a red check of `images`' own in the same run, a check that only carries the right name, an app's change that calls `repository.yml` in place of `app.yml`, and one that calls a branch of `workflows`.
+- [ ] 6.2 Start a preview of refunds from a pull request. See that its address stands there, that it opens after our sign-in, and that an account without a line in a team file sees nothing.
+- [ ] 6.3 Start its image in staging, and in the preview of another pull request: both are refused. Look for a secret in it and call the card processor from it: there is no secret, and the call is refused.
+- [ ] 6.4 Merge one, close one, and leave one alone while the clock of the test moves on 7 days. Close another one while Pave is off. See that all four are gone, with their data, the last one once Pave is back.

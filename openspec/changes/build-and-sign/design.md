@@ -1,0 +1,55 @@
+# Design
+
+## Context
+
+Every app calls one shared build, and our tools have a sister of it. Both run on GitHub's machines, never on ours, because a stranger's code could end up there. Their signature is the first of two locks in front of production. So far only the checks of Dockerfiles and layers ran, offline. A digest is the fingerprint of an image.
+
+## Goals / Non-Goals
+
+**Goals:** nobody gets our signature on something we did not build, not even with a stolen laptop. A team keeps 13 lines. A no says what to do next.
+
+**Non-Goals:** whether an app is safe (`porthos/look`), and what the clusters accept (`clusters/last-check`). We claim SLSA build level 2, not 3.
+
+## Decisions
+
+**Three jobs, on three machines.** In the attack on TanStack, code inside the build stole the right to sign. So the first job reads, the second pushes an image, the third signs. Looked at: two jobs. Then the program that lists the parts would read the team's files beside the right to sign.
+
+**Three files.** `app.yml` is for apps and `tool.yml` for tools, with the same jobs and lock. Both call `repository.yml` first, and the other repositories call it themselves. Looked at: one file with a switch. GitHub's record does not show how it stood, so `app.yml` takes no setting.
+
+**A red check holds the merge up,** because `approval` waits for the whole run that calls ours (`guardrails/approval`). So a repository's own checks count too. Which of the three files it has to call follows from `org`, never from the pull request. When `repository.yml` says no, `app / check` has to be red, not skipped: GitHub counts skipped as passed.
+
+**Ours by version, the actions of others by commit.** Their versions can move, ours can't, and a commit from a stranger's fork can carry our name.
+
+**One exact shape, and a build file of our own.** A check that hunts for bad lines let 13 of 27 bad files through: the builder understands marks that the check does not see. The second job writes its own file from the values it read, so a trick in the team's file reaches nothing.
+
+**The lock looks at layers, not at papers.** An image is a stack of layers, with those of its base at the bottom. GitHub's record does not name the base, and the builder's is only as good as the job that wrote it. A first version looked at the bottom only: 19 of 28 strange images would have passed.
+
+**`custom` leans on the builder.** The team's own lines run inside it, so counting can't help. It works under a policy of ours and records every image it used. That record also holds e-mail addresses, so only its list of images leaves the job.
+
+**The builder is BuildKit, by digest, from our own list.** GitHub's machines bring an old one, which can be fooled about layers. What lists the parts (SPDX 2.3) is there too.
+
+**We sign with GitHub's artifact attestations.** No key to steal, a public log, free for public repositories.
+
+**The run asks, Pave acts.** A workflow has no token for another repository, so it leaves `pave-request.json` in its run (`specs/pave-api`). Pave writes the run record's number into a draft that it froze, so the build leaves that one alone. After a no Pave takes it out, and the next run makes one draft of the two.
+
+**The run writes the notes** from what GitHub shows: each pull request since the version that is Latest, or one on its way, and what `approval` said about it. The changes of a version that went back come first, with time and number from its page, where Pave wrote them. Looked at: GitHub's own notes, which can't say who read a change.
+
+**A tool is built from the newest commit.** Pave starts it with `repository_dispatch`, which knows no other. So when something is merged before the build starts, the yes is gone. While Pave is down, somebody of its team sends that call: GitHub takes it from whoever may write.
+
+## Risks / Trade-offs
+
+- [A hacked package inside a genuine build] → It gets our signature. New packages wait 7 days, an app reaches only what its file names, a release starts with 10%.
+- [Whoever may push can fake a check] → `approval` asks GitHub which shared file and version really ran. The lock is in the third job.
+- [The lock counts the app's own layers and does not read them] → For the four types nothing of the team runs in the second job.
+- [An old version of the build has a hole, and an image it signed still runs] → Security takes that version out once the app was built again.
+
+## Not tried yet
+
+- The three jobs and the lock in one real build.
+- Whether an update by Dependabot may push and sign a preview.
+- Whether a pull request from a copy of a repository runs with fewer rights, or stops at our 13 lines.
+- A draft written by the automatic token while the rule `versions` is on.
+- The builder's policy, still experimental, and its record for `custom`.
+- A preview that starts in its own place only, behind our sign-in.
+- Whether a new app's first image is public at once.
+- The strict line for scripts.
