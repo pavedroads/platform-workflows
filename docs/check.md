@@ -41,6 +41,7 @@ A workflow is a program with rights, so a stranger must not be able to start or 
 | Somebody's words inside a script | Hand them over: `env: {NAME: "${{ github.head_ref }}"}`, and in the script `"$NAME"`. |
 | The token stays in the folder | `with: {persist-credentials: false}` at `actions/checkout`. |
 | Rights that nobody chose, Too many rights | `permissions: {}` at the top, and in each job only what it needs. |
+| Something stands beside our check | The job that calls `app.yml`, `tool.yml` or `repository.yml` holds only `uses`, `permissions` and `name`. With an `if` it could be skipped, and GitHub shows a skipped check as passed. |
 | A job without an end | `timeout-minutes` in each job. |
 | A machine of our own | Take one of GitHub's machines. |
 
