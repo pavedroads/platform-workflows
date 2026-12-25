@@ -13,11 +13,15 @@ each() {
 
 # on_our_list DOCKERFILE FOLDER: the card of its base and what Security blocked, both from main and today. Puts them into FOLDER.
 on_our_list() {
-  local name
-  name=$(node "$here/../lock/lock.ts" read "$1" | sed -n 's/^name=//p')
-  gh api "repos/pavedroads/images/contents/$name.yaml" "${raw[@]}" > "$2/card.yaml" ||
-    { echo "::error title=Nothing is signed::Dockerfile line 1: $name is not on our list (SEC-10). The list: github.com/pavedroads/images"; return 1; }
-  gh api repos/pavedroads/guardrails/contents/blocked.yaml "${raw[@]}" > "$2/blocked.yaml"
+  local base name
+  base=$(node "$here/../lock/lock.ts" read "$1") || return 1
+  name=$(sed -n 's/^name=//p' <<< "$base")
+  if ! gh api "repos/pavedroads/images/contents/$name.yaml" "${raw[@]}" > "$2/card.yaml" 2> "$2/why"; then
+    if grep -q 'HTTP 404' "$2/why"; then echo "::error title=Nothing is signed::Dockerfile line 1: $name is not on our list (SEC-10). The list: github.com/pavedroads/images"
+    else echo "::error title=Could not be checked, so nothing is signed. Start the run again::GitHub did not give us the card of $name"; fi
+    return 1
+  fi
+  gh api repos/pavedroads/guardrails/contents/blocked.yaml "${raw[@]}" > "$2/blocked.yaml" || return 1
   node "$here/../lock/lock.ts" list "$1" "$2/card.yaml" "$2/blocked.yaml"
 }
 

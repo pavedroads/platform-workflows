@@ -2,13 +2,14 @@
 //   node lock/lock.ts read    <Dockerfile>                          name, day, digest and base of the FROM line, for $GITHUB_OUTPUT
 //   node lock/lock.ts write   <Dockerfile>                          our own build file, made from the values read
 //   node lock/lock.ts list    <Dockerfile> <base file> <blocked>    may an app stand on this base today?
+//   node lock/lock.ts today   <name>                                the FROM line for this base that is right today
 //   node lock/lock.ts compare <Dockerfile> <image> <digest>         the finished image in the registry against its base
 //   node lock/lock.ts parts   <Dockerfile> <image> <digest> <list>  the parts list with the base in it
 //   node lock/lock.ts find    <image> <tag>                         the digest behind a tag, or nothing
 //   node lock/lock.ts public  <image> <digest>                      can everybody read it, as our clusters do?
 // Ends with 1 when the answer is no, and with 2 when it could not be checked. Either way nothing is signed.
 import { readFileSync } from "node:fs";
-import { compare, mayStandOn, readDockerfile, Refused, writeDockerfile } from "./base-lock.ts";
+import { compare, HOME, mayStandOn, newestDay, readDockerfile, Refused, writeDockerfile } from "./base-lock.ts";
 import { withBase } from "./parts.ts";
 import { Registry, isDigest } from "./registry.ts";
 
@@ -31,6 +32,10 @@ const words: Record<string, (...rest: string[]) => string | Promise<string>> = {
     const recipe = readDockerfile(text(file));
     mayStandOn(recipe, text(card), text(blocked), new Date().toISOString().slice(0, 7));
     return `${recipe.base} is on our list\n`;
+  },
+  async today(name) {
+    const home = repo(`${HOME}${name}`), day = newestDay(await everybody.tags(home));
+    return day ? `FROM ${HOME}${name}:${day}@${(await everybody.document(home, day)).digest}\n` : "";
   },
   async compare(file, image, digest) {
     const recipe = readDockerfile(text(file));

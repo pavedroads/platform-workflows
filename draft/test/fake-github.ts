@@ -8,7 +8,7 @@ type Merge = { sha: string; title: string; labels: string[]; body: string; pull:
 
 export async function fakeGitHub() {
   const main: Merge[] = [], tags = new Map<string, string>(), releases: Release[] = [], asked: string[] = [];
-  let count = 0, latest: string | undefined, spoil = false;
+  let count = 0, latest: string | undefined, spoil = false, silent = false;
   const at = (sha: string): number => main.findIndex(m => m.sha === sha);
   const commit = (m: Merge) => ({ sha: m.sha, commit: { message: `${m.title}\n\nMore` }, author: { login: "leila-haddad" } });
   const server = createServer((ask, answer) => {
@@ -24,7 +24,7 @@ export async function fakeGitHub() {
       if (from && to) return at(from) < 0 || at(to) < 0 ? send(404) : send(200, { status: from === to ? "identical" : at(to) > at(from) ? "ahead" : "behind", commits: main.slice(at(from) + 1, at(to) + 1).map(commit) });
       if (path === "/commits") return send(200, main.slice(0, at(url.searchParams.get("sha")!) + 1).reverse().map(commit));
       if (what === "pulls") return send(200, main.filter(m => m.sha === sha && m.pull).map(m => ({ number: m.pull, title: m.title, body: m.body, merged_at: "now", merge_commit_sha: m.sha, user: { login: "leila-haddad" }, labels: m.labels.map(name => ({ name })), head: { sha: m.sha } })));
-      if (what === "check-runs") return send(200, { check_runs: [{ app: { id: 1 }, output: { title: "read by a thief" } }, { app: { id: 6385411 }, output: { title: "read by sofia-marques" } }] });
+      if (what === "check-runs") return send(200, { check_runs: [{ app: { id: 1 }, conclusion: "success", output: { title: "A thief read it." } }, { app: { id: 6385411 }, conclusion: silent ? null : "neutral", output: { title: silent ? "Leila wrote it. Sofia can read it." : "Leila wrote it, Sofia read it." } }] });
       if (path === "/releases/latest") return latest ? send(200, releases.find(r => r.tag_name === latest)) : send(404);
       if (path === "/releases" && ask.method === "GET") return send(200, releases.toReversed());
       if (path === "/releases") { const made = { id: ++count, prerelease: false, assets: [], ...json() }; releases.push(made); return send(201, made); }
@@ -59,5 +59,7 @@ export async function fakeGitHub() {
       if (more.latest) latest = tag;
     },
     spoilUploads(): void { spoil = true; },
+    /** pave-approval has only asked so far, and nobody said yes. */
+    nobodySaidYes(): void { silent = true; },
   };
 }

@@ -29,8 +29,8 @@ async function used(github: GitHub, releases: Release[]): Promise<Map<string, st
 async function changeOf(github: GitHub, { sha, commit, author }: Commit): Promise<Change> {
   const pulls = await github.get<Pull[]>(`/commits/${sha}/pulls`), pull = pulls.find(p => p.merged_at && p.merge_commit_sha === sha) ?? pulls.find(p => p.merged_at);
   if (!pull) return { text: commit.message.split("\n")[0]!, size: "patch", ...(author ? { writer: author.login } : {}) };
-  const checks = await github.get<{ check_runs: { app: { id: number }; output: { title: string | null } }[] }>(`/commits/${pull.head.sha}/check-runs?check_name=approval`);
-  const read = checks.check_runs.find(c => c.app.id === APPROVAL)?.output.title;
+  const checks = await github.get<{ check_runs: { app: { id: number }; conclusion: string | null; output: { title: string | null } }[] }>(`/commits/${pull.head.sha}/check-runs?check_name=approval`);
+  const read = checks.check_runs.find(c => c.app.id === APPROVAL && ["success", "neutral"].includes(c.conclusion ?? ""))?.output.title;
   const size = sizeOf(pull.labels.map(l => l.name)), explains = size === "major" ? pull.body?.split(/\r?\n\s*\r?\n/)[0] : undefined;
   return { text: pull.title, number: pull.number, writer: pull.user.login, size, ...(read ? { read } : {}), ...(explains ? { explains } : {}) };
 }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
-import { type Recipe, compare, mayStandOn, readDockerfile, writeDockerfile } from "../base-lock.ts";
+import { type Recipe, compare, mayStandOn, newestDay, readDockerfile, writeDockerfile } from "../base-lock.ts";
 import { type Fake, fakeRegistry } from "./fake-registry.ts";
 
 const D = "sha256:" + "a".repeat(64), HOME = "ghcr.io/pavedroads/images/", O = `${HOME}java-25:2026.12.24@${D}`, G = `FROM ${O}\n`;
@@ -96,6 +96,12 @@ describe("the base below, the named lines above", () => {
     await signs(digest);
   });
   test("signs nothing: a tag in the place of a digest", async () => assert.rejects(signs("latest"), /not a digest/));
+});
+
+test("the line of today names the newest copy", () => {
+  assert.equal(newestDay(["2026.12.25", "sha256-" + "a".repeat(64), "2026.12.25-2", "2026.12.25-10", "2026.12.9", "latest", "2025.12.31"]), "2026.12.25-10");
+  assert.equal(newestDay(["2026.12.25-3", "2027.01.02"]), "2027.01.02");
+  assert.equal(newestDay(["latest"]), undefined);
 });
 
 describe("first our list", () => {

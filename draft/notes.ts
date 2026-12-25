@@ -30,7 +30,9 @@ export const isFrozen = (body: string): boolean => lineOf(body, "Run record") !=
 const harmless = (text: string): string => text.replace(/\s+/g, " ").replace(/@(?=\w)/g, "").trim();
 
 const line = (c: Change): string => {
-  const about = [c.number && `#${c.number}`, c.writer && `written by ${harmless(c.writer)}`, c.read && harmless(c.read), c.before && harmless(c.before)].filter(Boolean).join(", ");
+  // The check of pave-approval says both: "Leila wrote it, Sofia read it". Without it we only know the account that opened the pull request.
+  const who = c.read ? harmless(c.read).replace(/\.$/, "") : c.writer && `written by ${harmless(c.writer)}`;
+  const about = [c.number && `#${c.number}`, who, c.before && harmless(c.before)].filter(Boolean).join("; ");
   return `- ${harmless(c.text).replace(/\.$/, "")}${about ? ` (${about})` : ""}\n${c.explains ? `  > ${harmless(c.explains).slice(0, 1000)}\n` : ""}`;
 };
 
@@ -42,8 +44,8 @@ export function whatIsNew(latest: string | undefined, changes: Change[]): string
   const back = changes.filter(c => c.before), breaking = changes.filter(c => !c.before && c.size === "major"), rest = changes.filter(c => !c.before && c.size !== "major");
   return [
     `${latest ? `What is new since ${latest}` : "The first version"}.\n`,
-    ...(breaking.length > 0 ? [`## You have to change something\n\n${list(breaking)}`] : []),
     ...(back.length > 0 ? [`## This was in a version before\n\n${list(back)}`] : []),
+    ...(breaking.length > 0 ? [`## You have to change something\n\n${list(breaking)}`] : []),
     ...(rest.length > 0 ? [`${breaking.length + back.length > 0 ? "## Also new\n\n" : ""}${list(rest)}`] : []),
   ].join("\n");
 }

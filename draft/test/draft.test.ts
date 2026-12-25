@@ -35,7 +35,7 @@ describe("the draft", () => {
     assert.equal(await w.land("A faster list"), "v1.1.0");
     assert.deepEqual(w.drafts(), ["v1.1.0"]);
     const { body } = w.draft("v1.1.0");
-    assert.match(body, /^What is new since v1\.0\.0\.\n\n- A faster list \(#43, written by leila-haddad, read by sofia-marques\)\n- Refunds up to 120 days .*\n- A typo /);
+    assert.match(body, /^What is new since v1\.0\.0\.\n\n- A faster list \(#43; Leila wrote it, Sofia read it\)\n- Refunds up to 120 days .*\n- A typo /);
     assert.ok(!body.includes("Refunds by phone") && !body.includes("thief"));
     assert.equal(lineOf(body, "Image"), IMAGE);
   });
@@ -44,7 +44,7 @@ describe("the draft", () => {
     await w.land("One"); w.publish("v1.0.0", { latest: true });
     await w.land("Refunds up to 120 days", ["minor"]); w.publish("v1.1.0", { body: "Went back: 03:12, INC-209\n" });
     assert.equal(await w.land("Mend the window"), "v1.1.1");
-    assert.match(w.draft("v1.1.1").body, /## This was in a version before\n\n- Refunds up to 120 days \(.*, v1\.1\.0 went back at 03:12, INC-209\)\n\n## Also new\n\n- Mend the window/);
+    assert.match(w.draft("v1.1.1").body, /## This was in a version before\n\n- Refunds up to 120 days \(.*; v1\.1\.0 went back at 03:12, INC-209\)\n\n## Also new\n\n- Mend the window/);
   });
   it("Ines reads the notes", async t => {
     const w = await world(t);
@@ -104,6 +104,12 @@ describe("the draft", () => {
     await w.github.write("POST", "/releases", { tag_name: "v9.0.0", target_commitish: "main", body: "My own", draft: true });
     assert.equal(await w.land("One"), "v1.0.0");
     assert.equal(w.draft("v9.0.0").body, "My own");
+  });
+  it("names only the writer while nobody said yes", async t => {
+    const w = await world(t);
+    w.nobodySaidYes();
+    await w.land("One");
+    assert.match(w.draft("v1.0.0").body, /- One \(#40; written by leila-haddad\)/);
   });
   it("lets no title call a person or freeze the draft", async t => {
     const w = await world(t);
