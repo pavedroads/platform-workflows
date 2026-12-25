@@ -13,7 +13,7 @@
     "types": "tsc --noEmit"
   },
   "dependencies": {
-    "@fission-ai/openspec": "2.1.1",
+    "@fission-ai/openspec": "2.4.1",
     "@pavedroads/specs": "github:pavedroads/specs#10be1f225cdcfd740c21988df48bf2345882bf0a",
     "yaml": "2.9.1"
   },
