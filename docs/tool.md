@@ -1,6 +1,6 @@
 # A tool
 
-`platform-pave`, `platform-golden-paths`, `platform-workflows`, `platform-clusters`, `security-guardrails`, `security-porthos` and `platform-agents` are what others install. Each merge into an app makes a new version, and a tool gets one only when somebody asks for it and somebody else says yes. That yes is for exact bytes, so the signed build comes before it, and nothing comes out until then.
+`platform-pave`, `platform-golden-paths`, `platform-workflows`, `platform-clusters`, `security-guardrails`, `security-scanning` and `platform-agents` are what others install. Each merge into an app makes a new version, and a tool gets one only when somebody asks for it and somebody else says yes. That yes is for exact bytes, so the signed build comes before it, and nothing comes out until then.
 
 ## What a tool needs
 
@@ -16,7 +16,7 @@ on:
 permissions: {}
 jobs:
   tool:
-    uses: pavedroads/platform-workflows/.github/workflows/tool.yml@v1.3.0
+    uses: pavedroads/platform-workflows/.github/workflows/tool.yml@v1.3.1
     permissions:
       contents: write        # the draft release
       packages: write        # the images

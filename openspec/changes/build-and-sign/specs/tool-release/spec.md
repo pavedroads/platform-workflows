@@ -2,7 +2,7 @@
 
 ## Purpose
 
-How the seven tools that others install are built and signed before the yes to a version: platform-pave, platform-golden-paths, platform-workflows, platform-clusters, platform-agents, security-guardrails and security-porthos.
+How the seven tools that others install are built and signed before the yes to a version: platform-pave, platform-golden-paths, platform-workflows, platform-clusters, platform-agents, security-guardrails and security-scanning.
 
 ## ADDED Requirements
 
