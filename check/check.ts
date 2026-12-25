@@ -4,8 +4,11 @@
 // Ends with 1 when something is wrong, and with 2 when a part could not be checked.
 import { execFileSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
+import { basename, resolve } from "node:path";
+import { companyOnMain } from "@pavedroads/specs";
 import { type Finding, page, print } from "./finding.ts";
 import { Repository } from "./git.ts";
+import { checkKinds } from "./kinds.ts";
 import { brokenLinks } from "./links.ts";
 import { hidden, isNoReply, isText, privateInFile, privateThings } from "./private.ts";
 import { checkSpecs } from "./spec-folder.ts";
@@ -64,6 +67,11 @@ export function checkRepository(folder: string, range: string | undefined, versi
 if (import.meta.main) {
   const [folder = ".", range] = process.argv.slice(2);
   const { found, unknown } = checkRepository(folder, range, versionsAtGitHub());
+  try {
+    const kinds = await checkKinds(folder, basename(process.env["GITHUB_REPOSITORY"] ?? resolve(folder)), companyOnMain);
+    found.push(...kinds.found);
+    for (const note of kinds.notes) console.log(`Note: ${note}`);
+  } catch (error) { unknown.push(`our kinds of file: ${(error as Error).message.split("\n")[0]}`); }
   for (const f of found) process.stdout.write(print(f));
   for (const what of unknown) process.stdout.write(`::error title=Could not be checked::${what.replaceAll("%", "%25")}. This is not your mistake. Start the run again.\n`);
   const says = found.length + unknown.length === 0 ? "Nothing is wrong." : `${found.length} ${found.length === 1 ? "thing is" : "things are"} wrong${unknown.length ? `, and ${unknown.length} could not be checked` : ""}.`;

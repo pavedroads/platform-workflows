@@ -24,6 +24,9 @@ export function anchors(text: string): Set<string> {
   return names;
 }
 
+/** Starter code of `golden-paths`: the files of one type are laid over those of their language before anybody reads them. */
+const laidOver = (file: string): string => file.replace(/^start\/([^/]+)\/types\/[^/]+\//, "start/$1/");
+
 const LINK = /!?\[(?:[^\[\]]|\[[^\]]*\])*\]\(\s*(?:<([^>\n]*)>|([^\s()]*(?:\([^\s()]*\)[^\s()]*)*))(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)|^ {0,3}\[[^\]\n]+\]:\s*(?:<([^>\n]*)>|(\S+))|<(?:a|img)\s[^>]*?(?:href|src)="([^"]*)"/gm;
 
 export function brokenLinks(files: string[], read: (path: string) => string): Finding[] {
@@ -42,7 +45,8 @@ export function brokenLinks(files: string[], read: (path: string) => string): Fi
       if (path !== "") {
         let plain: string;
         try { plain = decodeURIComponent(path.split("?")[0]!); } catch { add(`"${target}" is no address.`); continue; }
-        to = posix.normalize(plain.startsWith("/") ? plain.slice(1) || "." : posix.join(posix.dirname(file), plain)).replace(/\/$/, "");
+        const from = (start: string): string => posix.normalize(plain.startsWith("/") ? plain.slice(1) || "." : posix.join(posix.dirname(start), plain)).replace(/\/$/, "");
+        to = [from(file), from(laidOver(file))].find(place => there.has(place)) ?? from(file);
         if (to === ".." || to.startsWith("../") || to === "." || GITHUB.test(to)) continue;      // a page that GitHub makes, such as ../../issues
         if (!there.has(to)) { add(`"${target}" leads nowhere. There is no ${to} here.`); continue; }
       }
