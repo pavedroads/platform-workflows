@@ -121,6 +121,13 @@ jobs:
     ["something that is not YAML", { run: "'" }, "A workflow that nobody can read"],
   ] as const) it(`refuses ${what}`, t => assert.deepEqual(title(t, workflow(more)), [says]));
 
+  it("refuses whatever could skip our own check, and names it", t => {
+    const call = (file: string, beside = ""): string => `on: {pull_request: }\npermissions: {}\njobs:\n  ours:\n    uses: ${file}\n    permissions: {contents: read}\n${beside}`;
+    const version = "pavedroads/workflows/.github/workflows/repository.yml@v1.0.0";
+    for (const beside of ["if: false", "needs: other", "with: {quick: true}", "strategy: {matrix: {a: []}}"]) assert.deepEqual(title(t, call(version, `    ${beside}\n`)), ["Something stands beside our check"]);
+    assert.deepEqual(title(t, call(version, "    name: our check\n")), []);
+    assert.deepEqual(title(t, call("./.github/workflows/other.yml", "    if: false\n")), []);      // a file of their own is their own matter
+  });
   it("refuses rights that nobody chose, and a job without an end", t =>
     assert.deepEqual(title(t, workflow().replace("permissions: {}\n", "").replace("    timeout-minutes: 5\n", "")), ["Rights that nobody chose", "A job without an end"]));
   it("looks into actions of our own too", t =>

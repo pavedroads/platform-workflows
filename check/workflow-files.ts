@@ -84,7 +84,13 @@ export function checkWorkflow(file: string, text: string, versionsOf: Versions):
     if (!pair(top, "permissions") && !pair(job, "permissions")) no(key, "Rights that nobody chose", `Write "permissions: {}" at the top, and what ${name} needs in the job itself.`);
     rights(value(job, "permissions"));
     const called = value(job, "uses");
-    if (called) { uses(called); continue; }
+    if (called) {
+      uses(called);
+      // GitHub shows a skipped job as passed. So the approval machine counts our check only when nothing can skip it, and says so here first.
+      if (words(called)?.startsWith(`${OURS}/workflows/`)) for (const { key: more } of entries(job)) if (!["name", "uses", "permissions"].includes(words(more) ?? ""))
+        no(more, "Something stands beside our check", `Take "${words(more)}" out. This job holds only uses, permissions and name, so that nothing can skip the check.`);
+      continue;
+    }
     if (!pair(job, "timeout-minutes")) no(key, "A job without an end", `Give ${name} its timeout-minutes, or it can hang for six hours.`);
     const machine = JSON.stringify([value(job, "runs-on"), value(value(job, "strategy"), "matrix")]);
     if (/self-hosted|"group"/.test(machine)) no(value(job, "runs-on") ?? key, "A machine of our own", "Everything here is public, so a stranger's program could end up on it. Take one of GitHub's machines, such as ubuntu-26.04.");
