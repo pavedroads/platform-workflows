@@ -16,7 +16,7 @@ async function world(t: TestContext) {
   const drafts = (): string[] => it.releases.filter(r => r.draft).map(r => r.tag_name).sort();
   const draft = (tag: string) => it.releases.find(r => r.draft && r.tag_name === tag)!;
   /** Merges, and lets the build refresh the draft. */
-  const merge = async (title: string, labels: string[] = [], body = ""): Promise<string | undefined> => refresh(it.github, made(it.merge(title, labels, body)));
+  const merge = async (title: string, labels: string[] = [], body = ""): Promise<string | undefined> => refresh(it.github, made(it.merge(title, labels, body)), 1);
   return { ...it, drafts, draft, land: merge, onMain: it.merge };
 }
 
@@ -54,19 +54,30 @@ describe("the draft", () => {
   });
   it("does not go back to an older commit when an older run is started again", async t => {
     const w = await world(t), old = w.onMain("One"), now = w.onMain("Two");
-    await refresh(w.github, made(now));
-    assert.equal(await refresh(w.github, made(old)), undefined);
+    await refresh(w.github, made(now), 1);
+    assert.equal(await refresh(w.github, made(old), 1), undefined);
     assert.equal(lineOf(w.draft("v1.0.0").body, "Commit"), now);
     w.publish("v1.0.0", { latest: true });
-    assert.equal(await refresh(w.github, made(old)), undefined);
-    assert.equal(await refresh(w.github, made(now)), undefined);
+    assert.equal(await refresh(w.github, made(old), 1), undefined);
+    assert.equal(await refresh(w.github, made(now), 1), undefined);
     assert.deepEqual(w.drafts(), []);
+  });
+  it("ends with one draft of the newer commit when two builds write at the same moment", async t => {
+    for (let round = 0; round < 20; round++) {
+      const w = await world(t);
+      if (round % 2) await w.land("Zero");
+      const old = w.onMain("One"), now = w.onMain("Two", ["minor"]);
+      const both = [() => refresh(w.github, made(old), 30), () => refresh(w.github, made(now), 30)];
+      await Promise.all((round % 4 < 2 ? both : both.toReversed()).map((run, at) => new Promise(done => setTimeout(done, at * (round % 5))).then(run)));
+      assert.deepEqual(w.drafts(), ["v1.0.0"], `round ${round}`);
+      assert.equal(lineOf(w.draft("v1.0.0").body, "Commit"), now, `round ${round}`);
+    }
   });
   it("gives the same draft when a run is started again", async t => {
     const w = await world(t), commit = w.onMain("One");
-    await refresh(w.github, made(commit));
+    await refresh(w.github, made(commit), 1);
     const before = structuredClone(w.releases);
-    await refresh(w.github, made(commit));
+    await refresh(w.github, made(commit), 1);
     assert.deepEqual(w.releases, before);
   });
   it("leaves a frozen draft alone, and begins the next one", async t => {
@@ -122,7 +133,7 @@ describe("a tool", () => {
   });
   it("puts every file at the draft that was agreed to, with the lines that check it", async t => {
     const w = await world(t), commit = w.onMain("One"), folder = files(t, { "pave-linux-x64": "one", "pave.exe": "two" });
-    await refresh(w.github, made(commit));
+    await refresh(w.github, made(commit), 1);
     w.draft("v1.0.0").body += "Run record: R-1077\n";
     await w.github.write("POST", `/releases/${w.draft("v1.0.0").id}/assets?name=old`, Buffer.from("old"));
     const all = await attach(w.github, "v1.0.0", folder, made(commit, { files: ["pave-linux-x64", "pave.exe"] }));
@@ -135,13 +146,13 @@ describe("a tool", () => {
   });
   it("stays a draft when a file is not the one that was signed", async t => {
     const w = await world(t), commit = w.onMain("One"), folder = files(t, { pave: "one" });
-    await refresh(w.github, made(commit));
+    await refresh(w.github, made(commit), 1);
     w.spoilUploads();
     await assert.rejects(attach(w.github, "v1.0.0", folder, made(commit, { files: ["pave"] })), /is not the one that was signed. v1.0.0 stays a draft/);
   });
   it("finds no draft for another commit", async t => {
     const w = await world(t), commit = w.onMain("One");
-    await refresh(w.github, made(commit));
+    await refresh(w.github, made(commit), 1);
     await assert.rejects(attach(w.github, "v1.0.0", ".", made(w.onMain("Two"))), /There is no draft v1\.0\.0/);
   });
 });

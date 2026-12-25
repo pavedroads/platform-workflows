@@ -5,6 +5,7 @@
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 import { GitHub, Refusal } from "./github.ts";
 import { type Change, compareVersions, isFrozen, isVersion, lineOf, type Made, nextVersion, proofs, sizeOf, whatIsNew, withProofs } from "./notes.ts";
 
@@ -38,13 +39,29 @@ async function changeOf(github: GitHub, { sha, commit, author }: Commit): Promis
 const after = async (github: GitHub, from: string | undefined, to: string): Promise<Commit[]> =>
   from ? (await github.all<Commit>(`/compare/${from}...${to}?per_page=100`, "commits")).reverse() : await github.all<Commit>(`/commits?sha=${to}&per_page=100`);
 
+/** The drafts that builds wrote and that Pave did not freeze. A draft of a person has no line with a commit. */
+const open = (releases: Release[]): Release[] => releases.filter(r => r.draft && !isFrozen(r.body ?? "") && lineOf(r.body ?? "", "Commit"));
+const away = async (github: GitHub, drafts: Release[]): Promise<void> => { for (const { id } of drafts) await github.ask("DELETE", `/releases/${id}`).catch(error => { if (error.status !== 404) throw error; }); };
+
+/** Two builds can write at the same moment. So each looks again a little later, and the one with the newer commit has the last word. */
+export async function refresh(github: GitHub, made: Made, wait = 4000): Promise<string | undefined> {
+  for (let left = 4; ; left--) {
+    const version = await write(github, made);
+    if (!version || left === 1) return version;
+    await sleep(wait);
+    const now = open(await github.all<Release>("/releases?per_page=100"));
+    if (now.length === 1 && lineOf(now[0]!.body!, "Commit") === made.commit) return version;
+  }
+}
+
 /** Makes or refreshes the draft for this commit. Gives the version, or nothing when a newer run was faster. */
-export async function refresh(github: GitHub, made: Made): Promise<string | undefined> {
+async function write(github: GitHub, made: Made): Promise<string | undefined> {
   const releases = await github.all<Release>("/releases?per_page=100");
   const taken = await used(github, releases), highest = [...taken.keys()].sort(compareVersions).at(-1);
   if (highest && await compared(github, taken.get(highest)!, made.commit) !== "ahead") return undefined;      // this commit is in that version already
-  const ours = releases.filter(r => r.draft && !isFrozen(r.body ?? "") && lineOf(r.body ?? "", "Commit"));
-  for (const draft of ours) if (["behind", "diverged"].includes(await compared(github, lineOf(draft.body!, "Commit")!, made.commit))) return undefined;      // never back to an older commit
+  const ours = open(releases), newer: Release[] = [];
+  for (const draft of ours) if (["behind", "diverged"].includes(await compared(github, lineOf(draft.body!, "Commit")!, made.commit))) newer.push(draft);
+  if (newer.length > 0) { await away(github, ours.filter(d => !newer.includes(d))); return undefined; }      // never back to an older commit
 
   const latest = await github.find<Release>("/releases/latest"), since = latest && taken.get(latest.tag_name);
   const commits = await after(github, since, made.commit), fresh = new Set((highest === latest?.tag_name ? commits : await after(github, taken.get(highest ?? ""), made.commit)).map(c => c.sha));
@@ -65,7 +82,7 @@ export async function refresh(github: GitHub, made: Made): Promise<string | unde
   const [keep, ...others] = ours;
   const now = keep && await github.find<Release>(`/releases/${keep.id}`);
   if (now?.draft && !isFrozen(now.body ?? "")) await github.write("PATCH", `/releases/${now.id}`, release); else await github.write("POST", "/releases", release);
-  for (const old of others) await github.ask("DELETE", `/releases/${old.id}`);      // two runs at once, or a no from an approver, can leave two
+  await away(github, others);      // two runs at once, or a no from an approver, can leave two
   return version;
 }
 
