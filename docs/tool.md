@@ -49,7 +49,7 @@ files: [pave.tgz]                      # what `npm run build` leaves in release/
 
 ## Without Pave
 
-Somebody from the tool's team opens Actions, `ci`, "Run workflow", on `main`. The summary of the run shows each image with its digest, and `clusters` can name it without a version.
+Somebody from the tool's team opens Actions, `ci`, "Run workflow", on `main`. For `clusters` an owner who belongs to Security may do it too, because a flaw can't wait for a team. The summary of the run shows each image with its digest, and `clusters` can name it without a version.
 
 The first version of a tool is made this way too: an owner of the organisation starts the run, compares the draft with `main`, and publishes it with `gh release edit v1.0.0 --draft=false`.
 

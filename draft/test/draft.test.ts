@@ -80,6 +80,20 @@ describe("the draft", () => {
     await refresh(w.github, made(commit), 1);
     assert.deepEqual(w.releases, before);
   });
+  it("takes the files of an older commit away, and leaves those of this one", async t => {
+    const w = await world(t), folder = mkdtempSync(join(tmpdir(), "draft-"));
+    t.after(() => rmSync(folder, { recursive: true }));
+    writeFileSync(join(folder, "pave.tgz"), "one");
+    const one = w.onMain("One"), merged = (commit: string): Made => made(commit, { images: [] });      // a tool's merge makes nothing
+    await refresh(w.github, merged(one), 1);
+    await attach(w.github, "v1.0.0", folder, made(one, { files: ["pave.tgz"] }));
+    const { body } = w.draft("v1.0.0");
+    assert.equal(await refresh(w.github, merged(one), 1), "v1.0.0");
+    assert.deepEqual([w.draft("v1.0.0").body, w.draft("v1.0.0").assets.map(a => a.name)], [body, ["pave.tgz"]]);
+    const two = w.onMain("Two");
+    assert.equal(await refresh(w.github, merged(two), 1), "v1.0.0");
+    assert.deepEqual([lineOf(w.draft("v1.0.0").body, "Commit"), lineOf(w.draft("v1.0.0").body, "Image"), w.draft("v1.0.0").assets], [two, undefined, []]);
+  });
   it("leaves a frozen draft alone, and begins the next one", async t => {
     const w = await world(t);
     await w.land("One");
