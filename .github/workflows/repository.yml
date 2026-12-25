@@ -45,3 +45,9 @@ jobs:
           range=$TO
           if git -C theirs cat-file -e "$FROM^{commit}" 2> /dev/null; then range=$FROM..$TO; fi      # a new branch has no commit before it
           node ours/check/check.ts theirs ${range:+"$range"}
+      - name: Has Security added this version of the check?
+        if: ${{ !cancelled() }}      # so that one no does not hide the other
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CALLED: ${{ job.workflow_ref }}
+        run: node ours/lock/version.ts repository "$GITHUB_REPOSITORY" "$CALLED"

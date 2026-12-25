@@ -42,7 +42,7 @@ describe("nothing private in public", () => {
   })) it(`refuses ${name}`, t => assert.equal(look(t, { "notes.txt": `first\n${text}\n` }).found[0]?.line, 2));
 
   for (const [name, text] of Object.entries({
-    "the addresses of the demo": "198.18.1.4 127.0.0.1 10.213.7.3 10.43.0.1 pavedroads.localhost store.pavedroads.internal",
+    "the addresses of the demo": "198.18.1.4 127.0.0.1 10.213.7.3 10.43.0.1 172.17.0.1 pavedroads.localhost store.pavedroads.internal",
     "whole ranges in a wall": `10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, ${["100", "64", "0", "0/10"].join(".")}, fc00::/7, fe80::/10, 169.254.169.254`,
     "invented people": "leila@pavedroads.example, sofia.marques@pavedroads.dev, a@b.test",
     "GitHub's own addresses": "git@github.com noreply@github.com 12+a@users.noreply.github.com 49699333+dependabot[bot]@users.noreply.github.com support@github.com",

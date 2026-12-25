@@ -5,8 +5,8 @@ import { type Finding, page } from "./finding.ts";
 
 // Each network by its first numbers and the size of the part that is the same for all of its addresses.
 type Network = readonly [first: string, bits: number];
-// Networks of the demo itself. Whoever starts it gets the same ones, so they lead to nobody. The last one stands in examples everywhere.
-const OURS: Network[] = [["10.213.7", 24], ["10.200", 16], ["10.42", 16], ["10.43", 16], ["10.0.2", 24], ["10.0.0", 24]];
+// Networks of the demo itself. Whoever starts it gets the same ones, so they lead to nobody. "10.0.0" stands in examples everywhere, and the last one is Docker's own, the same on every computer.
+const OURS: Network[] = [["10.213.7", 24], ["10.200", 16], ["10.42", 16], ["10.43", 16], ["10.0.2", 24], ["10.0.0", 24], ["172.17.0", 24]];
 // Private networks (RFC 1918 and 6598). 198.18.0.0/15 is a range for tests, so it is not among them.
 const PRIVATE: Network[] = [["10", 8], ["172.16", 12], ["192.168", 16], ["100.64", 10]];
 
