@@ -16,7 +16,7 @@ on:
 permissions: {}
 jobs:
   tool:
-    uses: pavedroads/platform-workflows/.github/workflows/tool.yml@v1.2.0
+    uses: pavedroads/platform-workflows/.github/workflows/tool.yml@v1.3.0
     permissions:
       contents: write        # the draft release
       packages: write        # the images
@@ -33,7 +33,7 @@ files: [pave-linux-x64.gz]             # what `npm run build` leaves in release/
 ```
 
 - An image gets the same [lock](lock.md) as an app's: the Dockerfile has the one shape, and takes everything from `build/` beside it. `npm run build` fills every `build/`.
-- The name of an image does not begin with `app-`. So begins the repository of an app, and an app's image has that name.
+- The name of an image does not begin with `product-`. So begins the repository of an app, and an app's image has that name.
 - Each file is signed and stands on the page of the version. When one is missing, no version comes out.
 - Without a `tool.yaml` the version is one file: the whole repository at this commit, packed. That is right for tools that others read by their tag.
 

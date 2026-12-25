@@ -21,7 +21,7 @@ on:
   push: {branches: [main]}
 jobs:
   app:
-    uses: pavedroads/platform-workflows/.github/workflows/app.yml@v1.2.0
+    uses: pavedroads/platform-workflows/.github/workflows/app.yml@v1.3.0
     permissions:
       contents: write        # the draft release
       packages: write        # the image
@@ -30,7 +30,7 @@ jobs:
       artifact-metadata: write
 ```
 
-**From v1.1.0 on, the repository of an app is called `app-<type>-<app>`.** The app `refunds` lives in `app-api-refunds`, and its `app.yaml` says `name: refunds`. Whatever GitHub makes has the name of the repository, so the image is `ghcr.io/pavedroads/app-api-refunds`. An older repository can get such a name, also while we build: the image stays where it was pushed, nothing is built twice, and [the check](docs/check.md#the-name-of-an-app) knows both names. A version before v1.1.0 refuses the new name.
+**The repository of an app is called `product-<type>-<app>`.** The app `refunds` lives in `product-api-refunds`, and its `app.yaml` says `name: refunds`. Whatever GitHub makes has the name of the repository, so the image is `ghcr.io/pavedroads/product-api-refunds`. A repository can get another front while we build: the image stays where it was pushed, nothing is built twice, and [the check](docs/check.md#the-name-of-an-app) knows both names.
 
 The app needs a `package.json` with `test` and `build`, or a `pom.xml`. What goes into the image lies in `build/` afterwards, and the Dockerfile has [one exact shape](docs/lock.md).
 
@@ -57,7 +57,7 @@ node check/check.ts ../handbook   # what the check says about a repository on yo
 Is an image really ours? This says that our build made it, from `main` of that app. `gh` has to be signed in, with any account:
 
 ```bash
-gh attestation verify oci://ghcr.io/pavedroads/app-api-refunds@sha256:<digest> --repo pavedroads/app-api-refunds --signer-repo pavedroads/platform-workflows --source-ref refs/heads/main
+gh attestation verify oci://ghcr.io/pavedroads/product-api-refunds@sha256:<digest> --repo pavedroads/product-api-refunds --signer-repo pavedroads/platform-workflows --source-ref refs/heads/main
 ```
 
 Never leave `main` out: the test copy of a pull request carries our signature too, and maybe nobody has read that change yet. The page of each version has the line ready to copy, with its image and its commit. Take that one: a signature keeps the names that our repositories had on the day it was made. For a file of a tool: [Is it ours?](docs/tool.md#is-it-ours)

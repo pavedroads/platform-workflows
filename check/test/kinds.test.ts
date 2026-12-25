@@ -9,7 +9,7 @@ import { print } from "../finding.ts";
 import { checkKinds } from "../kinds.ts";
 
 const company = readCompany(join(dirname(fileURLToPath(import.meta.resolve("@pavedroads/specs"))), "company"));
-const refunds = company["app-api-refunds/app.yaml"]!, list = "org/repositories.yaml";
+const refunds = company["product-api-refunds/app.yaml"]!, list = "org/repositories.yaml";
 /** What lies in one repository of the company, as its own folder has it. */
 const own = (files: Record<string, string>, name: string) => Object.fromEntries(Object.entries(files).filter(([file]) => file.startsWith(`${name}/`)).map(([file, text]) => [file.slice(name.length + 1), text]));
 
@@ -22,17 +22,17 @@ function folderWith(t: TestContext, files: Record<string, string>): string {
 
 describe("our kinds of file", () => {
   it("lets the example company through", async t =>
-    assert.deepEqual((await checkKinds(folderWith(t, { "app.yaml": refunds }), "app-api-refunds", async () => company)).found, []));
+    assert.deepEqual((await checkKinds(folderWith(t, { "app.yaml": refunds }), "product-api-refunds", async () => company)).found, []));
   it("names the line of a mistake that this change adds, and the page behind it", async t => {
     const at = refunds.split("\n").findIndex(l => l.startsWith("tier:")) + 1;
-    const { found } = await checkKinds(folderWith(t, { "app.yaml": refunds.replace(/^tier:.*$/m, "tier: huge") }), "app-api-refunds", async () => company);
+    const { found } = await checkKinds(folderWith(t, { "app.yaml": refunds.replace(/^tier:.*$/m, "tier: huge") }), "product-api-refunds", async () => company);
     assert.deepEqual(found.map(f => [f.file, f.line]), [["app.yaml", at]]);
     assert.match(found[0]!.says, /tier/);
     assert.match(print(found[0]!, true), new RegExp(`^::error file=app\\.yaml,line=${at},title=Not as this kind of file is written::app\\.yaml:${at}: .*https://`));
   });
   it("only shows what was wrong before", async t => {
     const wrong = refunds.replace(/^tier:.*$/m, "tier: huge");
-    const { found, notes } = await checkKinds(folderWith(t, { "app.yaml": wrong }), "app-api-refunds", async () => ({ ...company, "app-api-refunds/app.yaml": wrong }));
+    const { found, notes } = await checkKinds(folderWith(t, { "app.yaml": wrong }), "product-api-refunds", async () => ({ ...company, "product-api-refunds/app.yaml": wrong }));
     assert.deepEqual(found, []);
     assert.match(notes.join("\n"), /app\.yaml line \d+: This was wrong before/);
   });
@@ -42,24 +42,25 @@ describe("our kinds of file", () => {
     assert.deepEqual(await checkKinds(folderWith(t, { "README.md": "hello" }), "specs", async () => { throw new Error("asked"); }), { found: [], notes: [] }));
   it("A new app", async t => {
     const loyalty = "apiVersion: pavedroads.dev/v1\nkind: App\nname: loyalty\nowner: merchants\npurpose: Gives points for each purchase\ntier: low\ndata: internal\ncomponents:\n  api:\n    type: api\n";
-    const look = (repository: string) => checkKinds(folderWith(t, { "app.yaml": loyalty }), repository, async () => ({ ...company, [list]: `${company[list]}app-api-loyalty: merchants\n` }));
-    assert.deepEqual(await look("app-api-loyalty"), { found: [], notes: [] });
+    const look = (repository: string) => checkKinds(folderWith(t, { "app.yaml": loyalty }), repository, async () => ({ ...company, [list]: `${company[list]}product-api-loyalty: merchants\n` }));
+    assert.deepEqual(await look("product-api-loyalty"), { found: [], notes: [] });
     const { found } = await look("loyalty");
     assert.deepEqual(found.map(f => [f.file, f.line]), [["app.yaml", 3]]);
-    assert.match(found[0]!.says, /^org says loyalty lives in app-api-loyalty, and this repository is called loyalty\./);
+    assert.match(found[0]!.says, /^org says loyalty lives in product-api-loyalty, and this repository is called loyalty\./);
   });
   it("A new name in the middle of a build", async t => {
     // For a minute org says the new name, and everything of the app still lies under the old one.
-    const { "app-api-payments/app.yaml": payments, ...others } = company, between = { ...others, "payments/app.yaml": payments! };
-    assert.match(company[list]!, /^app-api-payments: \{team: checkout, was: payments\}$/m);
-    for (const main of [between, company]) for (const repository of ["payments", "app-api-payments"])
+    const line = "product-api-payments: {team: checkout, was: app-api-payments}", now: Record<string, string> = { ...company, [list]: company[list]!.replace(/^product-api-payments: .*$/m, line) };
+    const { "product-api-payments/app.yaml": payments, ...others } = now, between = { ...others, "app-api-payments/app.yaml": payments! };
+    assert.ok(now[list]!.includes(`\n${line}\n`));
+    for (const main of [between, now]) for (const repository of ["app-api-payments", "product-api-payments"])
       assert.deepEqual(await checkKinds(folderWith(t, { "app.yaml": payments!.replace(/^purpose: .*$/m, "purpose: Says it in other words") }), repository, async () => main), { found: [], notes: [] }, repository);
     // The change in org that brings it about: refused without the old name, and right with it.
-    const before = { ...between, [list]: company[list]!.replace(/^app-api-payments: .*$/m, "payments: checkout") }, inOrg = (text: string) => checkKinds(folderWith(t, { ...own(before, "org"), "repositories.yaml": text }), "org", async () => before);
-    assert.deepEqual((await inOrg(company[list]!)).found, []);
-    assert.match((await inOrg(company[list]!.replace(", was: payments", ""))).found.map(f => f.says).join("\n"), /^app-api-payments: say what it was called before\./);
+    const before = { ...between, [list]: company[list]!.replace(/^product-api-payments: .*$/m, "app-api-payments: checkout") }, inOrg = (text: string) => checkKinds(folderWith(t, { ...own(before, "org"), "repositories.yaml": text }), "org", async () => before);
+    assert.deepEqual((await inOrg(now[list]!)).found, []);
+    assert.match((await inOrg(company[list]!)).found.map(f => f.says).join("\n"), /^product-api-payments: say what it was called before\./);
   });
   it("never says fine when GitHub does not answer", async t => {
-    await assert.rejects(checkKinds(folderWith(t, { "app.yaml": refunds }), "app-api-refunds", async () => { throw new Unreadable("GitHub did not answer"); }), Unreadable);
+    await assert.rejects(checkKinds(folderWith(t, { "app.yaml": refunds }), "product-api-refunds", async () => { throw new Unreadable("GitHub did not answer"); }), Unreadable);
   });
 });

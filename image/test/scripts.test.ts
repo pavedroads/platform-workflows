@@ -6,14 +6,14 @@ import { describe, it, type TestContext } from "node:test";
 import { CARD, DIGEST, DOCKERFILE, made, place, proof, tar } from "./stand-in.ts";
 
 const NONE = "Error: no attestations found in the OCI registry.\n", BRANCH = "\nError: verifying with issuer \"sigstore.dev\"\n", TIRED = "Error: net/http: TLS handshake timeout\n";
-const IMAGES = JSON.stringify([{ name: "app-api-refunds", folder: "." }]);
+const IMAGES = JSON.stringify([{ name: "product-api-refunds", folder: "." }]);
 
 describe("before.sh: is it signed already?", () => {
   it("A broken run", t => {
     const { status, output, asked } = place(t, { find: DIGEST }).run("image/before.sh", { IMAGES });
     assert.equal(status, 0);
-    assert.equal(output, `ready={"app-api-refunds":{"digest":"${DIGEST}","signed":true}}\ntodo=[]\n`);      // so nothing is built, and the draft names the first image
-    assert.match(asked, new RegExp(`oci://ghcr.io/pavedroads/app-api-refunds@${DIGEST} .*--source-digest abc123 --source-ref refs/heads/main .*provenance/v1`));
+    assert.equal(output, `ready={"product-api-refunds":{"digest":"${DIGEST}","signed":true}}\ntodo=[]\n`);      // so nothing is built, and the draft names the first image
+    assert.match(asked, new RegExp(`oci://ghcr.io/pavedroads/product-api-refunds@${DIGEST} .*--source-digest abc123 --source-ref refs/heads/main .*provenance/v1`));
     assert.match(asked, /spdx\.dev\/Document\/v2\.3/);
   });
   it("Started again under a new name", t => {
@@ -21,7 +21,7 @@ describe("before.sh: is it signed already?", () => {
     assert.equal(run.output, `ready={"refunds":{"digest":"${DIGEST}","signed":true}}\ntodo=[]\n`, "it was signed as refunds, and the number says that both are one");
   });
   for (const [what, answers] of [["there is no image yet", {}], ["the image has no signature yet", { find: DIGEST, "no-proof": NONE }], ["a branch of the build signed it", { find: DIGEST, "no-proof": BRANCH }],
-    ["another repository of ours signed it", { find: DIGEST, proof: proof("", "", "pavedroads/payments", "7") }], ["one that has this name now signed it", { find: DIGEST, proof: proof("", "", "pavedroads/app-api-refunds", "7") }]] as [string, Record<string, string>][])
+    ["another repository of ours signed it", { find: DIGEST, proof: proof("", "", "pavedroads/payments", "7") }], ["one that has this name now signed it", { find: DIGEST, proof: proof("", "", "pavedroads/product-api-refunds", "7") }]] as [string, Record<string, string>][])
     it(`makes the image when ${what}`, t => assert.equal(place(t, answers).run("image/before.sh", { IMAGES }).output, `ready={}\ntodo=${IMAGES}\n`));
   it("makes no second image when nobody can say whether there is a first one", t => {
     const { status, output, says } = place(t, { find: DIGEST, "no-proof": TIRED }).run("image/before.sh", { IMAGES });
@@ -55,32 +55,32 @@ describe("look.sh: what a person reads before anything is built", () => {
 describe("make.sh: the image", () => {
   const make = (t: TestContext, { pushed = DIGEST, parts = 2 } = {}) => {
     const p = place(t, made(t, pushed, parts));
-    writeFileSync(join(p.work, "files.tar"), tar(t, "files.tar", { "images/app-api-refunds/build/app.jar": "a program" }));
+    writeFileSync(join(p.work, "files.tar"), tar(t, "files.tar", { "images/product-api-refunds/build/app.jar": "a program" }));
     return p.run("image/make.sh", { IMAGES, READY: "{}" });
   };
   it("is made from a build file of our own, and handed on as not signed", t => {
     const { status, output, built, asked } = make(t);
-    assert.deepEqual([status, output], [0, `images={"app-api-refunds":{"digest":"${DIGEST}","signed":false}}\n`]);
+    assert.deepEqual([status, output], [0, `images={"product-api-refunds":{"digest":"${DIGEST}","signed":false}}\n`]);
     assert.match(built, /^FROM .*\nCOPY \["build\/app\.jar", "\/app\/"\]\nENTRYPOINT \["\/usr\/bin\/java","-jar","\/app\/app\.jar"\]\n$/);
-    assert.match(asked, /docker buildx build files\/images\/app-api-refunds .*--no-cache .*name=ghcr\.io\/pavedroads\/app-api-refunds:git-abc123,push=true/);
+    assert.match(asked, /docker buildx build files\/images\/product-api-refunds .*--no-cache .*name=ghcr\.io\/pavedroads\/product-api-refunds:git-abc123,push=true/);
   });
   it("is not handed on when the registry got another one", t => assert.deepEqual([make(t, { pushed: `sha256:${"c".repeat(64)}` }).status, make(t, { pushed: `sha256:${"c".repeat(64)}` }).output], [1, ""]));
   it("is not handed on without a list of its parts", t => assert.notEqual(make(t, { parts: 1 }).status, 0));
 });
 
 describe("seen.sh: after the signature", () => {
-  const seen = (t: TestContext, answers = {}) => place(t, answers).run("image/seen.sh", { NAME: "app-api-refunds", DIGEST });
-  it("names the image in the summary of the run", t => assert.equal(seen(t).summary, `Signed: \`ghcr.io/pavedroads/app-api-refunds@${DIGEST}\`\n`));
+  const seen = (t: TestContext, answers = {}) => place(t, answers).run("image/seen.sh", { NAME: "product-api-refunds", DIGEST });
+  it("names the image in the summary of the run", t => assert.equal(seen(t).summary, `Signed: \`ghcr.io/pavedroads/product-api-refunds@${DIGEST}\`\n`));
   it("hands on how the signature calls the repository, whatever its name is by now", t => assert.equal(place(t, { proof: proof("", "", "pavedroads/refunds") }).run("image/seen.sh", { NAME: "refunds", DIGEST }).output, "repository=pavedroads/refunds\n"));
   it("is red when another repository of ours signed it", t => {
-    const { status, output, says } = seen(t, { proof: proof("", "", "pavedroads/app-api-refunds", "7") });
+    const { status, output, says } = seen(t, { proof: proof("", "", "pavedroads/product-api-refunds", "7") });
     assert.deepEqual([status, output], [1, ""]);
     assert.match(says, /Our own signature does not stand at/);
   });
   it("is red when the signature is not there, or nobody can say", t => {
     const missing = seen(t, { "no-proof": NONE }), silent = seen(t, { "no-proof": TIRED });
     assert.deepEqual([missing.status, missing.summary, silent.status, silent.summary], [1, "", 2, ""]);
-    assert.match(missing.says, /Our own signature does not stand at ghcr\.io\/pavedroads\/app-api-refunds/);
+    assert.match(missing.says, /Our own signature does not stand at ghcr\.io\/pavedroads\/product-api-refunds/);
     assert.match(silent.says, /Could not be checked/);
   });
 });

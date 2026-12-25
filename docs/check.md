@@ -63,13 +63,13 @@ It refuses only what your change adds. What was wrong before shows up as a note 
 
 ## The name of an app
 
-An app has one name for good, and its repository has the type in front: `loyalty` lives in `app-api-loyalty`, and `app.yaml` there says `name: loyalty`. [`repositories.yaml` in `org`](https://github.com/pavedroads/org/blob/main/repositories.yaml) ties the two together. Everybody who names the app, for example under `calls` or `openTo`, writes `loyalty`.
+An app has one name for good, and its repository says in front whose it is and what it is: `loyalty` lives in `product-api-loyalty`, and `app.yaml` there says `name: loyalty`. [`repositories.yaml` in `org`](https://github.com/pavedroads/org/blob/main/repositories.yaml) ties the two together. Everybody who names the app, for example under `calls` or `openTo`, writes `loyalty`.
 
 | The check says | What to do |
 |---|---|
-| `org says loyalty lives in app-api-loyalty, and this repository is called …` | Nobody names a repository by hand. `pave app create` makes it, with its line in `org`. |
-| `the repository of a new app has its type in front` | In `org`: write the line that the check shows. |
-| `say what it was called before` | In `org`: a repository from before the prefix gets its new name with the old one beside it, `app-api-payments: {team: checkout, was: payments}`. Then links, images and signatures from before still count. |
+| `org says loyalty lives in product-api-loyalty, and this repository is called …` | Nobody names a repository by hand. `pave app create` makes it, with its line in `org`. |
+| `the repository of an app has product- and its type in front`, or `… begins with product-` | In `org`: write the line that the check shows. |
+| `say what it was called before` | In `org`: when a repository gets another front, its line says for that one change how GitHub calls it until then, `product-api-payments: {team: checkout, was: app-api-payments}`. Images and signatures from before still count. |
 | `The line of … is gone` | In `org`: a line never goes. Write `retired:` and the day, or bring it back. |
 
 While a repository gets its new name, the check knows the app under both. A change that was open before needs nothing.
