@@ -16,7 +16,7 @@ Every app calls one shared build, and our tools have a sister of it. Both run on
 
 **Three files.** `app.yml` is for apps and `tool.yml` for tools, with the same jobs and lock. Both call `repository.yml` first, and the other repositories call it themselves. Looked at: one file with a switch. GitHub's record does not show how it stood, so `app.yml` takes no setting.
 
-**A red check holds the merge up,** because `approval` waits for the whole run that calls ours (`guardrails/approval`). So a repository's own checks count too. Which of the three files it has to call follows from `org`, never from the pull request. When `repository.yml` says no, `app / check` has to be red, not skipped: GitHub counts skipped as passed.
+**A red check holds the merge up,** because `approval` waits for the whole run that calls ours (`guardrails/approval`). So a repository's own checks count too. Which of the three files it calls follows from its kind (`org/repositories`). When `repository.yml` says no, `app / check` has to be red, not skipped: GitHub counts skipped as passed.
 
 **Ours by version, the actions of others by commit.** Their versions can move, ours can't, and a commit from a stranger's fork can carry our name.
 
@@ -34,7 +34,7 @@ Every app calls one shared build, and our tools have a sister of it. Both run on
 
 **The run writes the notes** from what GitHub shows: each pull request since the version that is Latest, or one on its way, and what `approval` said about it. The changes of a version that went back come first, with time and number from its page, where Pave wrote them. Looked at: GitHub's own notes, which can't say who read a change.
 
-**A tool is built from the newest commit.** Pave starts it with `repository_dispatch`, which knows no other. So when something is merged before the build starts, the yes is gone. While Pave is down, somebody of its team sends that call: GitHub takes it from whoever may write.
+**A tool is built from the newest commit.** Pave starts it with `repository_dispatch`, which knows no other. When something is merged before the build starts, the yes is gone. While Pave is down, its team starts it by hand, for `clusters` also the owner from Security: GitHub takes that from whoever may write.
 
 ## Risks / Trade-offs
 
