@@ -28,7 +28,7 @@ on_our_list() {
 # dockerfile FOLDER: the one of this folder, as it stands at the commit of this run. Read from GitHub, so no job before can have changed it.
 dockerfile() {
   local folder=${1#.}
-  gh api "repos/$GITHUB_REPOSITORY/contents/${folder:+$folder/}Dockerfile?ref=$GITHUB_SHA" "${raw[@]}"
+  gh api "repos/$GITHUB_REPOSITORY/contents/${folder:+$folder/}Dockerfile?ref=${GITHUB_SHA:?}" "${raw[@]}"
 }
 
 # signed_as NAME DIGEST: did our build sign both proofs for exactly this commit and branch?

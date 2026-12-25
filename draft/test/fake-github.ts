@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import { GitHub } from "../github.ts";
 
-type Release = { id: number; tag_name: string; target_commitish: string; body: string; draft: boolean; prerelease: boolean; assets: { id: number; name: string; digest: string; state: string }[] };
+type Release = { id: number; tag_name: string; name?: string; target_commitish: string; body: string; draft: boolean; prerelease: boolean; assets: { id: number; name: string; digest: string; state: string }[] };
 type Merge = { sha: string; title: string; labels: string[]; body: string; pull: number | undefined };
 
 export async function fakeGitHub() {
@@ -37,7 +37,7 @@ export async function fakeGitHub() {
       if (path.startsWith("/releases/assets/")) { for (const r of releases) r.assets = r.assets.filter(a => a.id !== id); return send(204); }
       if (!release) return send(404);
       if (ask.method === "DELETE") { releases.splice(releases.indexOf(release), 1); return send(204); }
-      if (ask.method === "PATCH") Object.assign(release, json());
+      if (ask.method === "PATCH") Object.assign(release, release.draft ? { tag_name: `untagged-${id}` } : {}, json());      // so does GitHub, seen on 25 December 2026
       return send(200, release);
     });
   });
