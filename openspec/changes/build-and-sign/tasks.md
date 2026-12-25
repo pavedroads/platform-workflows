@@ -16,7 +16,7 @@
 
 - [x] 2.1 Write `repository.yml`. The test gives it a key, an address of a private network, a personal e-mail address in a file and one behind a commit, an action by its version, a start by a comment, by an issue and by `pull_request_target`, a broken `openspec` folder, and one that `openspec` lets through with the remark "Archive would refuse". It fails on each, names the line or the commit, repeats no private thing in its log, and lets GitHub's own addresses and the invented ones in our examples through.
 - [ ] 2.2 By hand, by an owner: make the first version of `workflows`, because every repository calls it by version. Nothing can sign it yet, so compare it with its commit on `main`, and add it to `guardrails/build-versions.yaml`. See that this version checks the next pull request in `handbook`, and a commit straight to `main` in a team's wiki. Until the rule `versions` is on, an owner makes the next ones too.
-  - Open: The first version is out, and it counts in `guardrails`. `handbook` and a wiki do not call it yet.
+  - Open: The first version is out, and it counts in `guardrails`. `handbook` calls it, and its pull requests are checked. A team's wiki does not call it yet.
 
 ## 3. The lock
 

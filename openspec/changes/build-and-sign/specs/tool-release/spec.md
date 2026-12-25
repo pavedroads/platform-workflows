@@ -42,8 +42,8 @@ The page of each version SHALL show two lines that check a file: a short one, an
 
 #### Scenario: Owen installs pave
 
-- **WHEN** Owen types `gh attestation verify pave.tgz --owner pavedroads --signer-repo pavedroads/workflows`
-- **THEN** the answer says that our build made it, and from which commit
+- **WHEN** Owen types `gh attestation verify pave-linux-x64.gz --owner pavedroads --signer-repo pavedroads/workflows`
+- **THEN** the answer says that our build made it, and in which repository
 
 #### Scenario: Signed from a branch
 
