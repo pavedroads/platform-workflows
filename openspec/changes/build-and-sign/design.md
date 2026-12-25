@@ -2,7 +2,7 @@
 
 ## Context
 
-Every app calls one shared build, and our tools have a sister of it. Both run on GitHub's machines, never on ours, because a stranger's code could end up there. Their signature is the first of two locks in front of production. So far only the checks of Dockerfiles and layers ran, offline. A digest is the fingerprint of an image.
+Every app calls one shared build, and our tools have a sister of it. Both run on GitHub's machines, never on ours, because a stranger's code could end up there. Their signature is the first of two locks in front of production. What ran on GitHub stands further down, and so does what nobody has tried. A digest is the fingerprint of an image.
 
 ## Goals / Non-Goals
 

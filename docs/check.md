@@ -2,7 +2,7 @@
 
 Every repository gets this check, on each pull request and on each commit in `main`. It reads the files, the commits and what they say. It runs nothing of yours.
 
-It says where the trouble is, and never repeats what it found. Nobody can merge while it is red. In a team's wiki, where nobody has to ask, it can only tell you afterwards.
+It says where the trouble is, and never repeats what it found. Where the check `approval` has to be green, nobody can merge while this one is red. In a team's wiki, where nobody has to ask, it can only tell you afterwards.
 
 ## Private
 
@@ -63,7 +63,7 @@ It refuses only what your change adds. What was wrong before shows up as a note 
 
 ## Openspec
 
-The folder `openspec/` is not complete. `openspec validate --all --strict` shows the same on your computer, with version 2.1.1. "Archive would refuse" means that the title of a requirement does not match the one it wants to change.
+The folder `openspec/` is not complete. `openspec validate --all --strict` shows the same on your computer, with version 2.4.1 (`npx @fission-ai/openspec@2.4.1`). "Archive would refuse" means that the title of a requirement does not match the one it wants to change.
 
 ## Could not be checked
 

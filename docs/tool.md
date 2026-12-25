@@ -1,6 +1,6 @@
 # A tool
 
-`pave`, `golden-paths`, `workflows`, `clusters`, `guardrails`, `porthos` and `agents` are what others install. An app goes live with each merge, and a tool gets a version only after somebody said yes. That yes is for exact bytes, so the signed build comes before it, and nothing comes out until then.
+`pave`, `golden-paths`, `workflows`, `clusters`, `guardrails`, `porthos` and `agents` are what others install. Each merge into an app makes a new version, and a tool gets one only when somebody asks for it and somebody else says yes. That yes is for exact bytes, so the signed build comes before it, and nothing comes out until then.
 
 ## What a tool needs
 
@@ -16,7 +16,7 @@ on:
 permissions: {}
 jobs:
   tool:
-    uses: pavedroads/workflows/.github/workflows/tool.yml@v1.0.0
+    uses: pavedroads/workflows/.github/workflows/tool.yml@v1.0.2
     permissions:
       contents: write        # the draft release
       packages: write        # the images
@@ -29,7 +29,7 @@ jobs:
 
 ```yaml
 images: {pave: ., portal: portal}      # the name of each image, and the folder with its Dockerfile
-files: [pave.tgz]                      # what `npm run build` leaves in release/
+files: [pave-linux-x64.gz]             # what `npm run build` leaves in release/
 ```
 
 - An image gets the same [lock](lock.md) as an app's: the Dockerfile has the one shape, and takes everything from `build/` beside it. `npm run build` fills every `build/`.
@@ -53,14 +53,20 @@ files: [pave.tgz]                      # what `npm run build` leaves in release/
 
 Somebody from the tool's team opens Actions, `ci`, "Run workflow", on `main`. For `clusters` an owner who belongs to Security may do it too, because a flaw can't wait for a team. The summary of the run shows each image with its digest, and `clusters` can name it without a version.
 
-The first version of a tool is made this way too: an owner of the organisation starts the run, compares the draft with `main`, and publishes it with `gh release edit v1.0.0 --draft=false`.
+The first version of a tool is made this way too, by an owner of the organisation. The draft and its files have to come from the same commit, so:
+
+1. Start the run on the newest `main`, and merge nothing until the version is out. A merge in between makes a new draft without the files.
+2. Open the draft. It has to show "Is it ours?" with two lines, and its last line names the newest commit of `main`. Download the file, and run both lines. Both have to say yes.
+3. `gh release edit v1.0.0 --draft=false`
+
+Is one of the two lines missing, or does one say no? Then start the run again.
 
 ## Is it ours?
 
 The page of each version shows two ways to look. The short one is for people:
 
 ```bash
-gh attestation verify pave.tgz --owner pavedroads --signer-repo pavedroads/workflows
+gh attestation verify pave-linux-x64.gz --owner pavedroads --signer-repo pavedroads/workflows
 ```
 
-The strict one is for scripts. It takes only what a published version of this build signed, from `main` of that tool, at exactly that commit.
+It answers that our build made this file, and in which repository. `gh` has to be signed in, with any account. The strict one is for scripts. It takes only what a published version of this build signed, from `main` of that tool, at exactly that commit.
