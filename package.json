@@ -9,7 +9,7 @@
     "node": ">=26"
   },
   "scripts": {
-    "test": "node --test \"{check,lock,image,draft}/test/*.test.ts\"",
+    "test": "node --test \"{check,lock,image,tool,draft}/test/*.test.ts\"",
     "types": "tsc --noEmit"
   },
   "dependencies": {
