@@ -13,8 +13,10 @@ ENTRYPOINT ["/nodejs/bin/node", "/app/server.js"]
 
 - **`FROM`** names one of our bases, with its day and its digest. Today's bases stand on [the list of `images`](https://github.com/pavedroads/images/blob/main/LIST.md). For Java it is `java-25`, with `ENTRYPOINT ["/usr/bin/java", "-jar", "/app/app.jar"]`.
 - **`COPY`** takes one file or one folder from `build/` to `/app/`. As many lines as you like. `COPY build/ /app/` names nothing, so it is refused.
-- **`ENTRYPOINT`** is the last line.
+- **`ENTRYPOINT`** is the last line, a list of words. A word may hold letters, digits and `. _ / = : + @ , % -`. Anything else belongs into a file of your app.
 - Nothing else: no `RUN`, no `USER`, no second `FROM`, no remark, no empty line.
+
+The type `custom`, with a Dockerfile of your own, is not built yet. Until then an app stands on `java-25` or `node-26`.
 
 You need to compile, download or unpack something? Do it in `npm run build` or `mvn verify`, before the image is made, and leave the result in `build/`. The base starts as a user without rights already.
 
@@ -24,6 +26,7 @@ You need to compile, download or unpack something? Do it in `npm run build` or `
 |---|---|
 | `Dockerfile line 1: write FROM …` | Take the line from the list of `images`, with day and digest. |
 | `line 3: between FROM and ENTRYPOINT only COPY …` | Move the work of this line into your build, and copy the result. |
+| `line 4: "…" holds a sign that may not stand in the start command` | Take that sign out, or put the setting into a file of your app. |
 | `debian-13 is not on our list` | Take a base from the list. If none fits, [ask for one](https://github.com/pavedroads/images/blob/main/add-an-image.md). |
 | `… is on our list, but not to build on` | It is a tool or runs as it is. Take one with `use: base`. |
 | `… ended in 2027-09` | Its maker no longer mends it. Take the next one. |
