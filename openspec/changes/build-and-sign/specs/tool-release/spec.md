@@ -8,7 +8,7 @@ How the seven tools that others install are built after the yes: pave, golden-pa
 
 ### Requirement: Built after the yes, from what the yes was for
 
-A merge SHALL only refresh the draft (`specs/release`). Pave starts the build after the yes (`pave/releases`). When `main` has moved on since Pave asked, the build SHALL stop, and Pave asks again. When the tag of this version exists, it SHALL stop too. It SHALL sign for these seven only, from `main`, and only when Pave, an owner or the tool's team started it, because whatever it signs passes for ours.
+A merge SHALL only refresh the draft (`specs/release`). Pave starts the build after the yes (`pave/releases`). When `main` has moved on since Pave asked, the build SHALL stop, and Pave asks again. When the tag of this version exists, it SHALL stop too. It SHALL sign for these seven only, from `main`, and only when Pave, an owner, the tool's team or, for `clusters`, Security started it.
 
 #### Scenario: One more merge
 
@@ -28,7 +28,7 @@ The build SHALL have the same three jobs and the same lock as an app's (`workflo
 
 ### Requirement: Without Pave it is signed, and gets no version
 
-While Pave is down, somebody from the tool's team SHALL be able to start the build by hand. It signs what is on `main`, and asks for no version. No cluster takes it without a permit (`guardrails/approval`).
+While Pave is down, somebody from the tool's team, for `clusters` also from Security, SHALL be able to start the build by hand. It signs what is on `main`, and asks for no version. No cluster takes it without a permit (`guardrails/approval`).
 
 #### Scenario: Pave can't start
 

@@ -38,7 +38,7 @@
 
 - [ ] 5.1 Write `tool.yml` and build a practice tool with three files, which stands beside the seven for this test only. See that it asks for a version only when all three are signed, and that a file which is broken or was exchanged leaves only the draft. Call it from a wiki, from an app and from a branch of the tool, start it with the account of another team, and see that nothing is signed. Then block one more image in `guardrails` and measure: the package that `clusters` builds from it is signed within two minutes, so that `clusters/delivery` can keep its five.
 - [ ] 5.2 By hand, by an owner: make the first version of each of the other six tools as soon as its build passes. Compare each with its commit on `main`. After the last one the rule `versions` goes on, and the next try by hand is refused.
-- [ ] 5.3 Merge a change after Pave asked, then start a build for a version that exists. See that it stops both times and says why. Switch Pave off and start one by hand: see a signed image, and no version, also once Pave is back.
+- [ ] 5.3 Merge a change after Pave asked, then start a build for a version that exists. See that it stops both times and says why. Switch Pave off and start one by hand, `clusters` also as somebody from Security: see a signed image, and no version, also once Pave is back.
 - [ ] 5.4 Check a file with both lines on its page, on GitHub's machines with Linux, macOS and Windows. Change one letter in it: both refuse it. Sign a file from a branch of `workflows`, and see that the strict line refuses it.
 
 ## 6. Together with Pave and the yes
