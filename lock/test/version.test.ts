@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { place } from "../../image/test/stand-in.ts";
 import { kindOf, wrong } from "../version.ts";
 
 const TEXT = "# Security adds one here\napp: [v1.4.2, \"v1.4.3\"]\ntool: [v1.0.0]\nrepository: [v1.0.0]\n";
@@ -33,5 +34,10 @@ describe("which file, and which version", () => {
   it("sends an app and a tool to the right file", () => {
     assert.match(wrong("app", "pavedroads/pave", called("app", "refs/tags/v1.4.2"), ACCEPTED)!, /pavedroads\/pave is a tool\. Call tool\.yml here/);
     assert.match(wrong("tool", "pavedroads/refunds", called("tool", "refs/tags/v1.0.0"), ACCEPTED)!, /is an app\. Call app\.yml here/);
+  });
+  it("says what to do when GitHub does not name the accepted versions, and shows no stack of our program", t => {
+    const { status, says } = place(t, { silent: "gh: Service Unavailable (HTTP 503)\n" }).ran(process.execPath, "lock/version.ts", ["app", "pavedroads/refunds", called("app", "refs/tags/v1.4.2")]);
+    assert.equal(status, 2);
+    assert.match(says, /^::error title=Could not be checked\. Start the run again::GitHub did not give us .*build-versions\.yaml \(gh: Service Unavailable \(HTTP 503\)\)\. It is not your mistake\.\n$/);
   });
 });

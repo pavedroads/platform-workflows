@@ -14,8 +14,10 @@ today() {
 }
 
 look() {
-  local seen; seen=$(mktemp -d)
+  local seen end=0; seen=$(mktemp -d)
   [ -f "$2/Dockerfile" ] || { echo "::error title=No Dockerfile::$2/Dockerfile is not there, and the image $1 is made from it."; return 1; }
-  on_our_list "$2/Dockerfile" "$seen" || { today; return 1; }
+  on_our_list "$2/Dockerfile" "$seen" || end=$?
+  [ "$end" != 1 ] || today
+  return "$end"
 }
 [ "$IMAGES" = "[]" ] || each look

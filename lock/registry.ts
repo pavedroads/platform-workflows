@@ -1,6 +1,7 @@
 // A small client for an image registry (OCI distribution 1.1).
 // Whatever comes from a registry is hashed before anybody reads it, so a registry can't lie about a digest.
 import { createHash } from "node:crypto";
+import { setTimeout as sleep } from "node:timers/promises";
 
 export const INDEX = "application/vnd.oci.image.index.v1+json";
 export const MANIFEST = "application/vnd.oci.image.manifest.v1+json";
@@ -26,12 +27,31 @@ export class Registry {
   readonly url: string;
   readonly login: Login | undefined;
   readonly tokens = new Map<string, string>();
+  readonly patience: number;
+  readonly pause: number;
 
-  constructor(url: string, login?: Login) {
+  /** `patience` and `pause` in milliseconds. The job that signs has ten minutes for everything, so one question may not take them all. */
+  constructor(url: string, login?: Login, { patience = 30_000, pause = 3_000 } = {}) {
     const { protocol, hostname } = new URL(url);
     if (protocol !== "https:" && hostname !== "127.0.0.1") throw new Error(`${url}: a registry is asked over https only`);
     this.url = url.replace(/\/$/, "");
     this.login = login;
+    this.patience = patience;
+    this.pause = pause;
+  }
+
+  /** One question. When the registry hangs, stumbles or is busy, it gets a second one. */
+  async fetch(address: string | URL, init: RequestInit): Promise<Response> {
+    for (let again = init.body instanceof ReadableStream; ; again = true) {
+      try {
+        const answer = await fetch(address, { ...init, signal: AbortSignal.timeout(this.patience) });
+        if (again || (answer.status < 500 && answer.status !== 429)) return answer;
+        await answer.arrayBuffer();
+      } catch (error) {
+        if (again) throw new Error(`${new URL(address).host} gave no answer: ${(error as Error).message}`, { cause: error });
+      }
+      await sleep(this.pause);
+    }
   }
 
   async ask(repo: string, path: string, init: RequestInit = {}, rights = "pull"): Promise<Response> {
@@ -41,7 +61,7 @@ export class Registry {
       headers.set("user-agent", "pavedroads");
       const known = this.tokens.get(key);
       if (known) headers.set("authorization", known);
-      const answer = await fetch(path.startsWith("http") ? path : `${this.url}/v2/${repo}/${path}`, { ...init, headers, signal: AbortSignal.timeout(600_000) });
+      const answer = await this.fetch(path.startsWith("http") ? path : `${this.url}/v2/${repo}/${path}`, { ...init, headers });
       if (answer.status !== 401 || again || init.body instanceof ReadableStream) return answer;
       await answer.arrayBuffer();
       this.tokens.set(key, await this.signIn(repo, rights, answer.headers.get("www-authenticate") ?? ""));
@@ -59,8 +79,8 @@ export class Registry {
     if (realm.host !== (here === "registry-1.docker.io" ? "auth.docker.io" : here)) throw new Error(`${this.url} sends us to ${realm.host} for a token`);
     realm.searchParams.set("service", field("service") ?? "");
     realm.searchParams.set("scope", `repository:${repo}:${rights}`);
-    const answer = await fetch(realm, { headers: { "user-agent": "pavedroads", ...(basic ? { authorization: basic } : {}) }, signal: AbortSignal.timeout(30_000) });
-    if (!answer.ok) throw new Error(`no token for ${repo}: ${answer.status}`);
+    const answer = await this.fetch(realm, { headers: { "user-agent": "pavedroads", ...(basic ? { authorization: basic } : {}) } });
+    if (!answer.ok) throw new Missing(`no token for ${repo}: ${answer.status}`, answer.status);
     const body = await answer.json() as { token?: string; access_token?: string };
     return "Bearer " + (body.token ?? body.access_token);
   }

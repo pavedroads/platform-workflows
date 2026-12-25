@@ -28,10 +28,11 @@ You need to compile, download or unpack something? Do it in `npm run build` or `
 | `… is on our list, but not to build on` | It is a tool or runs as it is. Take one with `use: base`. |
 | `… ended in 2027-09` | Its maker no longer mends it. Take the next one. |
 | `Security blocked …` | Take today's day of the same base. |
+| `Our signature is missing on the base …`, `Our copy workflow made this image, but not as the base …` | Nobody of ours put this image there as a base. Take the line from the list of `images`, with day and digest. Did yours come from that list? Then tell Security, because somebody may have changed it. |
 | `2 layers above java-25, and 1 COPY lines`, `the lowest layers are not those of …`, `the setting … is not the one of …` | You did nothing wrong: the image is not the one that your Dockerfile describes. Start the run again. When it says the same, tell Security, because somebody may have changed it. |
 | `can't be read without a sign-in` | An owner of the organisation opens the page in the message once, and makes the image public. |
-| `Could not be checked, so nothing is signed` | GitHub or the registry gave no answer. Start the run again. An image that was signed already is not built twice. |
+| `Could not be checked, so nothing is signed` | GitHub or the registry gave no answer, and we asked more than once. It is not your mistake. Start the run again. An image that was signed already is not built twice. |
 
 ## The version of the build
 
-`v1.5.0 waits for Security`: the version in your `ci.yml` is new, and Security has not looked at it yet. Keep the version before it. `This is no published version`: a branch or a commit of `workflows` signs nothing for anybody.
+`v1.5.0 waits for Security`: the version in your `ci.yml` is new, and Security has not looked at it yet. Keep the version before it. `This is no published version`: a branch or a commit of `workflows` signs nothing for anybody. `Could not be checked`: GitHub did not give us Security's list. Start the run again.

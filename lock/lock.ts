@@ -11,7 +11,7 @@
 import { readFileSync } from "node:fs";
 import { compare, HOME, mayStandOn, newestDay, readDockerfile, Refused, writeDockerfile } from "./base-lock.ts";
 import { withBase } from "./parts.ts";
-import { Registry, isDigest } from "./registry.ts";
+import { Missing, Registry, isDigest } from "./registry.ts";
 
 const HOST = "ghcr.io";
 const text = (path: string | undefined): string => readFileSync(path ?? "", "utf8");
@@ -21,6 +21,9 @@ const repo = (image = ""): string => {
 };
 const { REGISTRY_USER: user, REGISTRY_TOKEN: password } = process.env;
 const everybody = new Registry(`https://${HOST}`), us = new Registry(`https://${HOST}`, user && password ? { user, password } : undefined);
+
+/** The registry answered, and there is nothing, or nothing for us. Anything else is no answer. */
+const notForUs = (error: unknown): boolean => error instanceof Missing && [401, 403, 404].includes(error.status);
 
 const words: Record<string, (...rest: string[]) => string | Promise<string>> = {
   read(file) {
@@ -47,6 +50,7 @@ const words: Record<string, (...rest: string[]) => string | Promise<string>> = {
     try {
       return (await us.document(repo(image), tag!)).digest;
     } catch (error) {
+      if (!notForUs(error)) throw error;
       console.error(`nothing there yet: ${(error as Error).message}`);
       return "";
     }
@@ -56,6 +60,7 @@ const words: Record<string, (...rest: string[]) => string | Promise<string>> = {
     try {
       await everybody.document(repo(image), digest);
     } catch (error) {
+      if (!notForUs(error)) throw error;
       const [, organisation, name] = image!.split("/");
       throw new Refused(`${image} can't be read without a sign-in, so no cluster gets it. An owner opens https://github.com/orgs/${organisation}/packages/container/${name}/settings once and makes it public. (${(error as Error).message})`);
     }
