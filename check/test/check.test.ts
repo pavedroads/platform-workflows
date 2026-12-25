@@ -24,7 +24,7 @@ const workflow = (more: Record<string, string> = {}): string => {
 function look(t: TestContext, files: Record<string, string | Buffer | null>, message?: string, mail?: string) {
   const { folder, commit, first } = makeRepository(t);
   const id = commit(files, message, mail);
-  return { ...checkRepository(folder, `${first}..${id}`, versions), id, folder, first };
+  return { ...checkRepository(folder, `${first}..${id}`, versions, () => true), id, folder, first };
 }
 
 describe("nothing private in public", () => {
@@ -59,7 +59,7 @@ describe("nothing private in public", () => {
   it("finds what a later commit took out again, and names the commit", t => {
     const { folder, commit, first } = makeRepository(t);
     const second = commit({ "a.txt": `one\ntwo\n${KEY}` }), third = commit({ "a.txt": "one\n" });
-    const { found } = checkRepository(folder, `${first}..${third}`, versions);
+    const { found } = checkRepository(folder, `${first}..${third}`, versions, () => true);
     assert.deepEqual(found.map(f => [f.commit, f.file, f.line]), [[second, "a.txt", 3]]);
   });
   it("finds a private thing in the words of a commit", t => {
@@ -134,7 +134,7 @@ jobs:
     assert.deepEqual(look(t, { "tools/action.yml": "runs:\n  using: composite\n  steps:\n    - run: echo ${{ inputs.name }}\n      shell: bash\n" }).found.map(f => f.line), [4]));
   it("says so when GitHub can't be asked", t => {
     const { folder } = look(t, { ".github/workflows/ci.yml": workflow() });
-    const { found, unknown } = checkRepository(folder, undefined, () => { throw new Error("no answer"); });
+    const { found, unknown } = checkRepository(folder, undefined, () => { throw new Error("no answer"); }, () => true);
     assert.deepEqual([found.length, unknown], [0, [".github/workflows/ci.yml: no answer"]]);
   });
 });

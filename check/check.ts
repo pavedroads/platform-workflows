@@ -10,6 +10,7 @@ import { type Finding, page, print } from "./finding.ts";
 import { Repository } from "./git.ts";
 import { checkKinds } from "./kinds.ts";
 import { brokenLinks } from "./links.ts";
+import { checkPins, commitsAt, namesPackages, type OnMain } from "./pins.ts";
 import { hidden, isNoReply, isText, privateInFile, privateThings } from "./private.ts";
 import { checkSpecs } from "./spec-folder.ts";
 import { checkWorkflow, startsPrograms, type Versions } from "./workflow-files.ts";
@@ -50,7 +51,7 @@ export function versionsAtGitHub(): Versions {
 export type Result = { found: Finding[]; unknown: string[] };
 
 /** Each part for itself, so that one broken part hides no other. */
-export function checkRepository(folder: string, range: string | undefined, versionsOf: Versions): Result {
+export function checkRepository(folder: string, range: string | undefined, versionsOf: Versions, onMain: OnMain): Result {
   const repository = new Repository(folder), files = repository.files(), found: Finding[] = [], unknown: string[] = [];
   const part = (name: string, look: () => Finding[]): void => {
     try { found.push(...look()); } catch (error) { unknown.push(`${name}: ${(error as Error).message.split("\n")[0]}`); }
@@ -59,6 +60,7 @@ export function checkRepository(folder: string, range: string | undefined, versi
   part("private things", () => files.flatMap(f => privateInFile(f, repository.read(f))));
   if (range) part("the commits", () => checkCommits(repository, range, [...found]));
   for (const file of files.filter(startsPrograms)) part(file, () => checkWorkflow(file, text(file), versionsOf));
+  for (const file of files.filter(namesPackages)) part(file, () => checkPins(file, text(file), onMain));
   part("links", () => brokenLinks(files, text));
   part("openspec", () => checkSpecs(folder));
   return { found, unknown };
@@ -66,7 +68,8 @@ export function checkRepository(folder: string, range: string | undefined, versi
 
 if (import.meta.main) {
   const [folder = ".", range] = process.argv.slice(2);
-  const { found, unknown } = checkRepository(folder, range, versionsAtGitHub());
+  const onMain = commitsAt(), { found, unknown } = checkRepository(folder, range, versionsAtGitHub(), onMain);
+  onMain.done();
   try {
     const kinds = await checkKinds(folder, basename(process.env["GITHUB_REPOSITORY"] ?? resolve(folder)), companyOnMain);
     found.push(...kinds.found);
