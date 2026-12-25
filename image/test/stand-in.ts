@@ -20,7 +20,7 @@ give() { [ -f "$ANSWERS/$1" ] && cat "$ANSWERS/$1" && exit 0; echo "gh: Not Foun
 if [ -s "$ANSWERS/busy" ]; then left=$(cat "$ANSWERS/busy"); printf %s "\${left#x}" > "$ANSWERS/busy"; echo "gh: Service Unavailable (HTTP 503)" >&2; exit 1; fi
 case "$*" in
   *"contents/Dockerfile?ref=$GITHUB_SHA"*) give Dockerfile ;;
-  *pavedroads/images/contents/*) give card.yaml ;;
+  *pavedroads/platform-images/contents/*) give card.yaml ;;
   *contents/blocked.yaml*) give blocked.yaml ;;
   *contents/build-versions.yaml*) give build-versions.yaml ;;
   "attestation verify"*) [ ! -f "$ANSWERS/no-proof" ] || { cat "$ANSWERS/no-proof" >&2; exit 1; }
@@ -60,7 +60,7 @@ export function place(t: TestContext, answers: Record<string, string | Buffer | 
     work,
     env: (more: Record<string, string> = {}): Record<string, string> => ({
       PATH: [programs, process.env["PATH"]].join(delimiter), NODE: process.execPath, ANSWERS: at, PAUSE: "0", TMPDIR: folder, GITHUB_OUTPUT: join(folder, "output"), GITHUB_STEP_SUMMARY: join(folder, "summary"),
-      GITHUB_REPOSITORY: "pavedroads/app-api-refunds", GITHUB_REPOSITORY_ID: NUMBER, GITHUB_SHA: "abc123", GITHUB_REF: "refs/heads/main", SIGNER: "https://github.com/pavedroads/workflows/.github/workflows/app.yml@refs/tags/v1.0.0", ...more,
+      GITHUB_REPOSITORY: "pavedroads/app-api-refunds", GITHUB_REPOSITORY_ID: NUMBER, GITHUB_SHA: "abc123", GITHUB_REF: "refs/heads/main", SIGNER: "https://github.com/pavedroads/platform-workflows/.github/workflows/app.yml@refs/tags/v1.2.0", ...more,
     }),
     put(path: string, text: string | Buffer): void { mkdirSync(dirname(join(work, path)), { recursive: true }); writeFileSync(join(work, path), text); },
     asked: (): string => read(join(at, "asked")),

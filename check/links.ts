@@ -24,7 +24,7 @@ export function anchors(text: string): Set<string> {
   return names;
 }
 
-/** Starter code of `golden-paths`: the files of one type are laid over those of their language before anybody reads them. */
+/** Starter code of `platform-golden-paths`: the files of one type are laid over those of their language before anybody reads them. */
 const laidOver = (file: string): string => file.replace(/^start\/([^/]+)\/types\/[^/]+\//, "start/$1/");
 
 const LINK = /!?\[(?:[^\[\]]|\[[^\]]*\])*\]\(\s*(?:<([^>\n]*)>|([^\s()]*(?:\([^\s()]*\)[^\s()]*)*))(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)|^ {0,3}\[[^\]\n]+\]:\s*(?:<([^>\n]*)>|(\S+))|<(?:a|img)\s[^>]*?(?:href|src)="([^"]*)"/gm;

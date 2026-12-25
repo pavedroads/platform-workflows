@@ -6,7 +6,7 @@ import { lineOf } from "../../draft/notes.ts";
 import { play, sh } from "./play.ts";
 import { DIGEST, made, place, proof } from "./stand-in.ts";
 
-const VERSIONS = "app: [v1.0.1, v1.1.0]\ntool: [v1.0.1]\nrepository: [v1.0.1]\n";
+const VERSIONS = "app: [v1.1.0, v1.2.0]\ntool: [v1.0.1]\nrepository: [v1.0.1]\n";
 
 /** One merge. `event` is the name of the repository when it was merged, `now` its name in each job, `signature` the one that GitHub writes into the signature. */
 async function build(t: TestContext, { event, now, signature = event, led, answers = {} }: { event: string; now?: string[]; signature?: string; led?: string; answers?: Record<string, string> }) {
@@ -29,7 +29,7 @@ describe("app.yml, from a merge to the draft", { concurrency: true }, () => {
     const image = `ghcr.io/pavedroads/app-api-loyalty@${DIGEST}`, { line, status } = await typed(t, body, "app-api-loyalty");
     assert.match(asked, /--output type=image,name=ghcr\.io\/pavedroads\/app-api-loyalty:git-\w{40},push=true/);
     assert.deepEqual([signed, drafts, lineOf(body, "Image")], [[image, image], ["v1.0.0"], image]);
-    assert.match(line, new RegExp(`^gh attestation verify oci://${image} --repo pavedroads/app-api-loyalty --cert-identity \\S+/app\\.yml@refs/tags/v1\\.1\\.0 `));
+    assert.match(line, new RegExp(`^gh attestation verify oci://${image} --repo pavedroads/app-api-loyalty --cert-identity \\S+/app\\.yml@refs/tags/v1\\.2\\.0 `));
     assert.equal(status, 0, line);
     assert.deepEqual([...images], ["app-api-loyalty"], "no other name stands anywhere");
     assert.deepEqual(request, { apiVersion: "pavedroads.dev/v1", kind: "Request", ask: "image", image: DIGEST });

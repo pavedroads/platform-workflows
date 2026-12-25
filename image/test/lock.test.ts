@@ -11,7 +11,7 @@ describe("first our signature on the base", () => {
   it("goes on with a base of ours, and asked for exactly the workflow that copies, on main", t => {
     const { says, asked } = lock(t);
     assert.match(says, /"ghcr\.io\/pavedroads\/not an image" is not an image of ours/);
-    assert.match(asked, new RegExp(`attestation verify oci://ghcr\\.io/pavedroads/images/java-25@${DIGEST} --bundle-from-oci --owner pavedroads --deny-self-hosted-runners --cert-identity https://github\\.com/pavedroads/images/\\.github/workflows/copy\\.yml@refs/heads/main --predicate-type https://pavedroads\\.dev/evidence/copy/v1 `));
+    assert.match(asked, new RegExp(`attestation verify oci://ghcr\\.io/pavedroads/images/java-25@${DIGEST} --bundle-from-oci --owner pavedroads --deny-self-hosted-runners --cert-identity https://github\\.com/pavedroads/platform-images/\\.github/workflows/copy\\.yml@refs/heads/main --predicate-type https://pavedroads\\.dev/evidence/copy/v1 `));
   });
   for (const [what, change, says] of [
     ["A strange base under our name", { "no-proof": "Error: no attestations found in the OCI registry.\n" }, /Our signature is missing on the base java-25@sha256:b/],
@@ -26,7 +26,7 @@ describe("first our signature on the base", () => {
     ["a base past its end", { "card.yaml": CARD.replace("2099-09", "2026-11") }, /ended in 2026-11/],
     ["a day that Security blocked", { "blocked.yaml": `- ${DIGEST}   # R-1200\n` }, /Security blocked/],
     ["a Dockerfile with a base from the web", { Dockerfile: DOCKERFILE.replace(/^FROM .*/, "FROM node:26") }, /Dockerfile line 1/],
-    ["no list of what is blocked", { "blocked.yaml": undefined }, /GitHub has no repos\/pavedroads\/guardrails\/contents\/blocked\.yaml/],
+    ["no list of what is blocked", { "blocked.yaml": undefined }, /GitHub has no repos\/pavedroads\/security-guardrails\/contents\/blocked\.yaml/],
   ] as [string, Record<string, string | undefined>, RegExp][]) it(`signs nothing: ${what}`, t => {
     const ran = lock(t, change);
     assert.equal(ran.status, 1);

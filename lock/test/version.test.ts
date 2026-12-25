@@ -6,11 +6,11 @@ import { kindOf, wrong } from "../version.ts";
 
 const TEXT = "# Security adds one here\napp: [v1.4.2, \"v1.4.3\"]\ntool: [v1.0.0]\nrepository: [v1.0.0]\n";
 const ACCEPTED = (): string => TEXT;
-const called = (file: string, at: string): string => `pavedroads/workflows/.github/workflows/${file}.yml@${at}`;
+const called = (file: string, at: string): string => `pavedroads/platform-workflows/.github/workflows/${file}.yml@${at}`;
 
 describe("which file, and which version", () => {
   it("knows every kind of repository by its name", () =>
-    assert.deepEqual(["app-api-refunds", "refunds", "pave", "agents", "org", ".github", "team-checkout", "practice-app"].map(kindOf), ["app", "app", "tool", "tool", "repository", "repository", "repository", "app"]));
+    assert.deepEqual(["app-api-refunds", "refunds", "platform-pave", "security-porthos", "platform-images", "org", ".github", "team-checkout", "practice-app"].map(kindOf), ["app", "app", "tool", "tool", "repository", "repository", "repository", "repository", "app"]));
   it("says of each name what the words of specs say", () => {
     for (const name of tools) assert.equal(kindOf(name), "tool", name);
     for (const name of plain) assert.equal(kindOf(name), "repository", name);
@@ -29,7 +29,7 @@ describe("which file, and which version", () => {
     for (const version of ["v1.4.2", "v1.4.3"]) assert.equal(wrong("app", "pavedroads/app-api-refunds", called("app", `refs/tags/${version}`), ACCEPTED), undefined);
   });
   it("takes no version of another file, and none that only begins like one", () => {
-    assert.match(wrong("tool", "pavedroads/pave", called("tool", "refs/tags/v1.4.2"), ACCEPTED)!, /waits for Security/);
+    assert.match(wrong("tool", "pavedroads/platform-pave", called("tool", "refs/tags/v1.4.2"), ACCEPTED)!, /waits for Security/);
     assert.match(wrong("app", "pavedroads/app-api-refunds", called("app", "refs/tags/v1.4"), ACCEPTED)!, /no published version/);
   });
   it("refuses a branch, a commit and an empty list", () => {
@@ -43,7 +43,7 @@ describe("which file, and which version", () => {
     assert.equal(wrong("repository", "pavedroads/app-api-refunds", called("repository", "refs/tags/v1.1.0"), ACCEPTED), undefined);
   });
   it("sends an app and a tool to the right file", () => {
-    assert.match(wrong("app", "pavedroads/pave", called("app", "refs/tags/v1.4.2"), ACCEPTED)!, /pavedroads\/pave is a tool\. Call tool\.yml here/);
+    assert.match(wrong("app", "pavedroads/platform-pave", called("app", "refs/tags/v1.4.2"), ACCEPTED)!, /pavedroads\/platform-pave is a tool\. Call tool\.yml here/);
     assert.match(wrong("tool", "pavedroads/app-api-refunds", called("tool", "refs/tags/v1.0.0"), ACCEPTED)!, /is an app\. Call app\.yml here/);
   });
   it("says what to do when GitHub does not name the accepted versions, and shows no stack of our program", t => {

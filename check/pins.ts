@@ -4,7 +4,11 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
+import { plain, tools } from "@pavedroads/specs/words";
 import { type Finding, page } from "./finding.ts";
+
+/** Where a package of ours lives: @pavedroads/agents in platform-agents, and @pavedroads/specs in specs. */
+const homeOf = (name: string): string => { const short = name.replace("@pavedroads/", ""); return [...tools, ...plain].find(repository => repository.replace(/^(platform|security)-/, "") === short) ?? short; };
 
 /** Is this commit part of `main` of a repository of ours? */
 export type OnMain = (repository: string, commit: string) => boolean;
@@ -20,7 +24,7 @@ export function checkPins(file: string, text: string, onMain: OnMain): Finding[]
     const [, owner = "", repository = "", commit = ""] = from.match(PLACE) ?? [], ours = name.startsWith("@pavedroads/"), line = lines.findIndex(l => l.includes(JSON.stringify(from))) + 1 || 1;
     const no = (says: string): void => void found.push({ file, line, title: "A package that is not ours", says, page: page("our-own-packages") });
     if (!ours && owner.toLowerCase() !== "pavedroads") return;
-    if (owner !== "pavedroads" || (ours && repository !== name.slice(12))) no(`${name} carries our name and comes from somewhere else. Write "github:pavedroads/${name.replace("@pavedroads/", "")}#<commit>".`);
+    if (owner !== "pavedroads" || (ours && repository !== homeOf(name))) no(`${name} carries our name and comes from somewhere else. Write "github:pavedroads/${homeOf(name)}#<commit>".`);
     else if (!/^[0-9a-f]{40}$/.test(commit)) no(`${name} names no commit, so it can change under you. Write "github:pavedroads/${repository}#<commit>", with a commit of main.`);
     else if (!onMain(repository, commit)) no(`${commit.slice(0, 9)} is no commit of main in ${repository}. A commit can come from a stranger's copy and still carry our name. Take one from github.com/pavedroads/${repository}/commits/main.`);
   };

@@ -87,7 +87,7 @@ export function checkWorkflow(file: string, text: string, versionsOf: Versions):
     if (called) {
       uses(called);
       // GitHub shows a skipped job as passed. So the approval machine counts our check only when nothing can skip it, and says so here first.
-      if (words(called)?.startsWith(`${OURS}/workflows/`)) for (const { key: more } of entries(job)) if (!["name", "uses", "permissions"].includes(words(more) ?? ""))
+      if (words(called)?.startsWith(`${OURS}/platform-workflows/`)) for (const { key: more } of entries(job)) if (!["name", "uses", "permissions"].includes(words(more) ?? ""))
         no(more, "Something stands beside our check", `Take "${words(more)}" out. This job holds only uses, permissions and name, so that nothing can skip the check.`);
       continue;
     }

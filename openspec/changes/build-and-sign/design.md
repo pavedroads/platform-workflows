@@ -8,7 +8,7 @@ Every app calls one shared build, and our tools have a sister of it. Both run on
 
 **Goals:** nobody gets our signature on something we did not build, not even with a stolen laptop. A team keeps 13 lines. A no says what to do next.
 
-**Non-Goals:** whether an app is safe (`porthos/look`), and what the clusters accept (`clusters/last-check`). We claim SLSA build level 2, not 3.
+**Non-Goals:** whether an app is safe (`security-porthos/look`), and what the clusters accept (`platform-clusters/last-check`). We claim SLSA build level 2, not 3.
 
 ## Decisions
 
@@ -16,7 +16,7 @@ Every app calls one shared build, and our tools have a sister of it. Both run on
 
 **Three files.** `app.yml` is for apps and `tool.yml` for tools, with the same jobs and lock. Both call `repository.yml` first, and the other repositories call it themselves. Looked at: one file with a switch. GitHub's record does not show how it stood, so `app.yml` takes no setting.
 
-**A red check holds the merge up,** because `approval` waits for the whole run that calls ours (`guardrails/approval`). So a repository's own checks count too. Which of the three files it calls follows from its kind (`org/repositories`). When `repository.yml` says no, `app / check` has to be red, not skipped: GitHub counts skipped as passed.
+**A red check holds the merge up,** because `approval` waits for the whole run that calls ours (`security-guardrails/approval`). So a repository's own checks count too. Which of the three files it calls follows from its kind (`org/repositories`). When `repository.yml` says no, `app / check` has to be red, not skipped: GitHub counts skipped as passed.
 
 **Ours by version, the actions of others by commit.** Their versions can move, ours can't, and a commit from a stranger's fork can carry our name.
 
@@ -32,11 +32,13 @@ Every app calls one shared build, and our tools have a sister of it. Both run on
 
 **An image has the name of its repository, and the number says whose it is.** GitHub's store and its record know a repository, and not our app. A repository can get another name, also while it is built, and the signature keeps the one it was made under. Its number stays, and stands in the signature too. Looked at: both names, from `org`. Then the job that signs would lean on one more file, and a new repository under the old name would pass.
 
+**Our own repositories carry their team in front,** so everybody sees whose they are. A signature holds the name that this repository had on that day, so from this version on another builder stands in it. Until nothing from before runs any more, the last check in the clusters takes both (`platform-clusters/last-check`), and `specs` says which version signed under which name. The shared build itself knows today's names only.
+
 **The run asks, Pave acts.** A workflow has no token for another repository, so it leaves `pave-request.json` in its run (`specs/pave-api`). Pave writes the run record's number into a draft that it froze, so the build leaves that one alone. After a no Pave takes it out, and the next run makes one draft of the two.
 
 **The run writes the notes** from what GitHub shows: each pull request since the version that is Latest, or one on its way, and what `approval` said about it. The changes of a version that went back come first, with time and number from its page, where Pave wrote them. Looked at: GitHub's own notes, which can't say who read a change.
 
-**A tool is built from the newest commit.** Pave starts it with `repository_dispatch`, which knows no other. When something is merged before the build starts, nothing is built, and somebody asks again. While Pave is down, its team starts it by hand, for `clusters` also the owner from Security: GitHub takes that from whoever may write.
+**A tool is built from the newest commit.** Pave starts it with `repository_dispatch`, which knows no other. When something is merged before the build starts, nothing is built, and somebody asks again. While Pave is down, its team starts it by hand, for `platform-clusters` also the owner from Security: GitHub takes that from whoever may write.
 
 ## Risks / Trade-offs
 

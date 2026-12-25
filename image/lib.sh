@@ -15,8 +15,8 @@ on_our_list() {
   local base name
   base=$(node "$here/../lock/lock.ts" read "$1") || return
   name=$(sed -n 's/^name=//p' <<< "$base")
-  node "$here/../lock/ask.ts" "repos/pavedroads/images/contents/$name.yaml" "Dockerfile line 1: $name is not on our list (SEC-10). The list: github.com/pavedroads/images" > "$2/card.yaml" || return
-  node "$here/../lock/ask.ts" repos/pavedroads/guardrails/contents/blocked.yaml > "$2/blocked.yaml" || return
+  node "$here/../lock/ask.ts" "repos/pavedroads/platform-images/contents/$name.yaml" "Dockerfile line 1: $name is not on our list (SEC-10). The list: github.com/pavedroads/platform-images" > "$2/card.yaml" || return
+  node "$here/../lock/ask.ts" repos/pavedroads/security-guardrails/contents/blocked.yaml > "$2/blocked.yaml" || return
   node "$here/../lock/lock.ts" list "$1" "$2/card.yaml" "$2/blocked.yaml"
 }
 

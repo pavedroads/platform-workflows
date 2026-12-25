@@ -8,7 +8,7 @@ Rule SEC-10, checked in the one job that can sign. No signature for an image on 
 
 ### Requirement: The Dockerfile has one exact shape
 
-For the four types (`golden-paths/component-types`) the whole file SHALL have one shape: one `FROM` with a base of ours, by tag and digest, lines that copy from `build/` to `/app/`, and one `ENTRYPOINT`. Anything else is refused, even a comment. The answer SHALL name the line, the rule and the base to use.
+For the four types (`platform-golden-paths/component-types`) the whole file SHALL have one shape: one `FROM` with a base of ours, by tag and digest, lines that copy from `build/` to `/app/`, and one `ENTRYPOINT`. Anything else is refused, even a comment. The answer SHALL name the line, the rule and the base to use.
 
 #### Scenario: Owen takes a base from the web
 
@@ -22,7 +22,7 @@ For the four types (`golden-paths/component-types`) the whole file SHALL have on
 
 ### Requirement: First our signature on the base
 
-The job SHALL first check our signature on exactly this name and digest (`images/copies`), made on `main` of `images` by a workflow that changes only with Security's yes (`guardrails/approval`). The name SHALL be on today's list as a base, and not past its end (`images/end-of-life`). An older copy may pass, unless `guardrails/blocked.yaml` names it.
+The job SHALL first check our signature on exactly this name and digest (`platform-images/copies`), made on `main` of `platform-images` by a workflow that changes only with Security's yes (`security-guardrails/approval`). The name SHALL be on today's list as a base, and not past its end (`platform-images/end-of-life`). An older copy may pass, unless `security-guardrails/blocked.yaml` names it.
 
 #### Scenario: A strange base under our name
 
@@ -64,7 +64,7 @@ For type `custom` the file and the number of layers are free. The build SHALL fe
 
 ### Requirement: No match, no signature
 
-When a check fails or can't be made, the job SHALL sign nothing and ask Pave for nothing. An exception (`guardrails/exceptions`) SHALL only add one image, by digest, for one app, until its last day.
+When a check fails or can't be made, the job SHALL sign nothing and ask Pave for nothing. An exception (`security-guardrails/exceptions`) SHALL only add one image, by digest, for one app, until its last day.
 
 #### Scenario: The registry does not answer
 

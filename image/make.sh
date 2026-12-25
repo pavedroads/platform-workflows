@@ -2,7 +2,7 @@
 # Makes each image from files.tar and a build file of our own, pushes it, and lists its parts in parts/<name>.json.
 # shellcheck source=image/lib.sh
 . "$(dirname "$0")/lib.sh"
-# BuildKit 0.35.2 and Syft 1.58.0, by the digests of their makers. Both stand on our list in `images` as tools.
+# BuildKit 0.35.2 and Syft 1.58.0, by the digests of their makers. Both stand on our list in `platform-images` as tools.
 buildkit=ghcr.io/pavedroads/images/buildkit@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c
 syft=ghcr.io/pavedroads/images/syft@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03
 made=$READY

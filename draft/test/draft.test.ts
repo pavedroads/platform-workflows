@@ -7,7 +7,7 @@ import { attach, mayBuild, refresh, Stop } from "../draft.ts";
 import { isFrozen, lineOf, type Made, nextVersion } from "../notes.ts";
 import { fakeGitHub } from "./fake-github.ts";
 
-const IMAGE = `ghcr.io/pavedroads/app-api-refunds@sha256:${"a".repeat(64)}`, SIGNER = "https://github.com/pavedroads/workflows/.github/workflows/app.yml@refs/tags/v1.0.0";
+const IMAGE = `ghcr.io/pavedroads/app-api-refunds@sha256:${"a".repeat(64)}`, SIGNER = "https://github.com/pavedroads/platform-workflows/.github/workflows/app.yml@refs/tags/v1.2.0";
 const made = (commit: string, more: Partial<Made> = {}): Made => ({ images: [IMAGE], files: [], commit, signer: SIGNER, repository: "pavedroads/app-api-refunds", ...more });
 
 async function world(t: TestContext) {
@@ -224,7 +224,7 @@ describe("a tool", () => {
     assert.deepEqual(all.map(f => f.name), ["pave-linux-x64", "pave.exe"]);
     assert.deepEqual(w.draft("v1.0.0").assets.map(a => a.name), ["pave-linux-x64", "pave.exe"]);
     const { body } = w.draft("v1.0.0");
-    assert.match(body, /^The first version\.\n\n- One .*\n\n## Is it ours\?\n\n```bash\ngh attestation verify pave-linux-x64 --owner pavedroads --signer-repo pavedroads\/workflows\n/);
+    assert.match(body, /^The first version\.\n\n- One .*\n\n## Is it ours\?\n\n```bash\ngh attestation verify pave-linux-x64 --owner pavedroads --signer-repo pavedroads\/platform-workflows\n/);
     assert.match(body, /--source-ref refs\/heads\/main --source-digest \w{40} --deny-self-hosted-runners\n```\n\nImage: .*\nCommit: \w{40}\nRun record: R-1077\n$/);
     assert.equal(body.split("## Is it ours?").length, 2);
   });

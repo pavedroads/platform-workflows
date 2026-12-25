@@ -56,7 +56,7 @@ export async function play(t: TestContext, { name, now = [], commit, github, ans
     };
     const known: Known = {
       github: { event_name: "push", ref: "refs/heads/main", sha: commit, actor: "leila-haddad", token: "none", repository, repository_owner_id: "372887418", event: { repository: { name, id: Number(NUMBER) } } },
-      job: { workflow_repository: "pavedroads/workflows", workflow_sha: "0".repeat(40), workflow_ref: "pavedroads/workflows/.github/workflows/app.yml@refs/tags/v1.1.0" },
+      job: { workflow_repository: "pavedroads/platform-workflows", workflow_sha: "0".repeat(40), workflow_ref: "pavedroads/platform-workflows/.github/workflows/app.yml@refs/tags/v1.2.0" },
       runner: { temp }, needs, steps: {}, inputs: {}, fromJSON: JSON.parse, hashFiles: () => "", failure: () => false, cancelled: () => false,
     };
     for (const one of jobs[job]!.steps) await step(one, known);

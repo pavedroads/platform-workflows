@@ -1,4 +1,4 @@
-# The build of our own tools: pave, golden-paths, workflows, clusters, guardrails, porthos and agents. A sister of app.yml, with the same jobs and the same lock.
+# The build of our own tools, which `lock/version.ts` lists. A sister of app.yml, with the same jobs and the same lock.
 #   a pull request    is checked
 #   a merge           is checked, and refreshes the draft of the next version
 #   an ask            Pave starts it (repository_dispatch, type "release"): it signs every image and file, puts the files at the draft, and asks for the version. The yes comes after that

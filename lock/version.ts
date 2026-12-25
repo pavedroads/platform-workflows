@@ -2,8 +2,8 @@
 //   node lock/version.ts <app|tool|repository> <owner/repository> <the file that was called, with its version>
 import { fileAtGitHub, silent } from "./ask.ts";
 
-const TOOLS = ["pave", "golden-paths", "workflows", "clusters", "guardrails", "porthos", "agents"];
-const PLAIN = [".github", "deployments", "handbook", "images", "org", "specs", "porthos-results"];
+const TOOLS = ["platform-agents", "platform-clusters", "platform-golden-paths", "platform-pave", "platform-workflows", "security-guardrails", "security-porthos"];
+const PLAIN = [".github", "handbook", "org", "platform-deployments", "platform-images", "security-porthos-results", "specs"];
 
 /** What a repository is, by its name. Nobody can choose it in a pull request. What is none of ours is an app, whether it is called app-api-loyalty or anything else. */
 export const kindOf = (name: string): "app" | "tool" | "repository" => TOOLS.includes(name) ? "tool" : PLAIN.includes(name) || name.startsWith("team-") ? "repository" : "app";
@@ -16,14 +16,14 @@ export function wrong(kind: string, repository: string, called: string, accepted
   const version = called.match(/@refs\/tags\/(v\d+\.\d+\.\d+)$/)?.[1];
   if (!version) return "This is no published version of the shared build, so it checks and signs nothing. Call it by its version, for example @v1.0.0.";
   const versions = accepted().match(new RegExp(`^${kind}: *\\[([^\\]]*)\\]`, "m"))?.[1]?.split(",").map(v => v.replace(/["' ]/g, "")) ?? [];
-  if (!versions.includes(version)) return `${version} waits for Security. Until then, take the version before it. The list: github.com/pavedroads/guardrails/blob/main/build-versions.yaml`;
+  if (!versions.includes(version)) return `${version} waits for Security. Until then, take the version before it. The list: github.com/pavedroads/security-guardrails/blob/main/build-versions.yaml`;
   return undefined;
 }
 
 if (import.meta.main) {
   const [kind = "", repository = "", called = ""] = process.argv.slice(2);
   try {
-    const no = wrong(kind, repository, called, () => fileAtGitHub("repos/pavedroads/guardrails/contents/build-versions.yaml"));
+    const no = wrong(kind, repository, called, () => fileAtGitHub("repos/pavedroads/security-guardrails/contents/build-versions.yaml"));
     if (no) { console.log(`::error title=Not this way::${no}`); process.exitCode = 1; }
   } catch (error) { console.log(silent(error as Error, "Could not be checked")); process.exitCode = 2; }
 }
