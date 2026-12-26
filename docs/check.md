@@ -47,7 +47,7 @@ A workflow is a program with rights, so a stranger must not be able to start or 
 
 ## Our own packages
 
-A package whose name begins with `@pavedroads/` comes from its own repository, at a commit of `main` there: `@pavedroads/specs` from `specs`, and `@pavedroads/agents` from `platform-agents`, because a package has no team in front of its name. So its line is `"@pavedroads/agents": "github:pavedroads/platform-agents#<commit>"`. The check looks at `package.json` and at the lock file. GitHub also hands out the commits of a stranger's copy under our name, and nobody of ours has read those.
+A package whose name begins with `@pavedroads/` comes from its own repository, at a commit of `main` there: `@pavedroads/specs` from `company-specs`, and `@pavedroads/agents` from `platform-agents`, because a package has neither `company-` nor a team in front of its name. So its line is `"@pavedroads/agents": "github:pavedroads/platform-agents#<commit>"`. The check looks at `package.json` and at the lock file. GitHub also hands out the commits of a stranger's copy under our name, and nobody of ours has read those.
 
 What to do: take a commit from the list that the message names, and run `npm install`, so that the lock file follows.
 
@@ -57,20 +57,20 @@ A link leads to a file or a part of a page that is not here. Links to other site
 
 ## Kinds of file
 
-`app.yaml`, the file of a team, the card of an image, a skill: `specs` has a [contract](https://github.com/pavedroads/specs/tree/main/contracts) for each of our own kinds of file. The check reads yours together with the files of all other repositories as they are on `main`, so it also finds a name that nobody else knows. It says the line, what is wrong and what to write.
+`app.yaml`, the file of a team, the card of an image, a skill: `company-specs` has a [contract](https://github.com/pavedroads/company-specs/tree/main/contracts) for each of our own kinds of file. The check reads yours together with the files of all other repositories as they are on `main`, so it also finds a name that nobody else knows. It says the line, what is wrong and what to write.
 
 It refuses only what your change adds. What was wrong before shows up as a note and holds nothing up.
 
 ## The name of an app
 
-An app has one name for good, and its repository says in front whose it is and what it is: `loyalty` lives in `product-api-loyalty`, and `app.yaml` there says `name: loyalty`. [`repositories.yaml` in `org`](https://github.com/pavedroads/org/blob/main/repositories.yaml) ties the two together. Everybody who names the app, for example under `calls` or `openTo`, writes `loyalty`.
+An app has one name for good, and its repository says in front whose it is and what it is: `loyalty` lives in `product-api-loyalty`, and `app.yaml` there says `name: loyalty`. [`repositories.yaml` in `company-org`](https://github.com/pavedroads/company-org/blob/main/repositories.yaml) ties the two together. Everybody who names the app, for example under `calls` or `openTo`, writes `loyalty`.
 
 | The check says | What to do |
 |---|---|
-| `org says loyalty lives in product-api-loyalty, and this repository is called …` | Nobody names a repository by hand. `pave app create` makes it, with its line in `org`. |
-| `the repository of an app has product- and its type in front`, or `… begins with product-` | In `org`: write the line that the check shows. |
-| `say what it was called before` | In `org`: when a repository gets another front, its line says for that one change how GitHub calls it until then, `product-api-payments: {team: checkout, was: the-name-until-now}`. Images and signatures from before still count. |
-| `The line of … is gone` | In `org`: a line never goes. Write `retired:` and the day, or bring it back. |
+| `company-org says loyalty lives in product-api-loyalty, and this repository is called …` | Nobody names a repository by hand. `pave app create` makes it, with its line in `company-org`. |
+| `the repository of an app has product- and its type in front`, or `… begins with product-` | In `company-org`: write the line that the check shows. |
+| `say what it was called before` | In `company-org`: when a repository gets another front, its line says for that one change how GitHub calls it until then, `product-api-payments: {team: checkout, was: the-name-until-now}`. Images and signatures from before still count. |
+| `The line of … is gone` | In `company-org`: a line never goes. Write `retired:` and the day, or bring it back. |
 
 While a repository gets its new name, the check knows the app under both. A change that was open before needs nothing.
 

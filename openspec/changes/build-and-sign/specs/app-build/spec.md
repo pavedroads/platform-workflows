@@ -17,11 +17,11 @@ An app's `ci.yml` SHALL call the build in 13 lines: when, which version, which r
 
 ### Requirement: Every repository gets the same check
 
-`repository.yml` SHALL check every pull request of every repository, and every commit in a wiki. It SHALL fail on private things (`.github/front-door`), an action of others without its commit, a start that is not allowed (`org/github-settings`) and a broken `openspec` folder. A red check holds the merge up (`security-guardrails/approval`), also one of the repository's own in the same run.
+`repository.yml` SHALL check every pull request of every repository, and every commit in a wiki. It SHALL fail on private things (`.github/front-door`), an action of others without its commit, a start that is not allowed (`company-org/github-settings`) and a broken `openspec` folder. A red check holds the merge up (`security-guardrails/approval`), also one of the repository's own in the same run.
 
 #### Scenario: Nothing is built here
 
-- **WHEN** Elin's pull request in `handbook` names an action by its version
+- **WHEN** Elin's pull request in `company-handbook` names an action by its version
 - **THEN** the check fails, and shows the commit to write
 
 ### Requirement: Only the first job runs the team's code
@@ -44,7 +44,7 @@ The second job SHALL make the image with our builder, from the files of the firs
 
 ### Requirement: The third job trusts neither of them
 
-The third job SHALL run none of the team's code, and read the Dockerfile at this commit and the image in the registry itself. Only after `platform-workflows/base-lock` SHALL it sign the build record, and the parts list with the base in it (`specs/evidence`).
+The third job SHALL run none of the team's code, and read the Dockerfile at this commit and the image in the registry itself. Only after `platform-workflows/base-lock` SHALL it sign the build record, and the parts list with the base in it (`company-specs/evidence`).
 
 #### Scenario: The second job lies
 
@@ -53,7 +53,7 @@ The third job SHALL run none of the team's code, and read the Dockerfile at this
 
 ### Requirement: One merge, one image, one draft
 
-A merge SHALL give one image for all environments, and a run started again SHALL use the one signed for its commit. A run on `main` SHALL refresh the draft and its notes (`specs/release`), never back to an older commit. A draft that Pave froze (`platform-cli/releases`) it SHALL leave alone, and begin the next. Each run leaves its request for Pave (`platform-cli/github-link`).
+A merge SHALL give one image for all environments, and a run started again SHALL use the one signed for its commit. A run on `main` SHALL refresh the draft and its notes (`company-specs/release`), never back to an older commit. A draft that Pave froze (`platform-cli/releases`) it SHALL leave alone, and begin the next. Each run leaves its request for Pave (`platform-cli/github-link`).
 
 #### Scenario: A broken run
 
@@ -62,11 +62,11 @@ A merge SHALL give one image for all environments, and a run started again SHALL
 
 ### Requirement: What GitHub makes has the repository's name
 
-An app keeps one name, and its repository has the type in front (`org/repositories`). The image, its signature and the lines on the page of a version SHALL carry the repository's name. The check SHALL ask for the app's own name in `app.yaml`, and refuse it in a repository that `org` calls otherwise.
+An app keeps one name, and its repository has the type in front (`company-org/repositories`). The image, its signature and the lines on the page of a version SHALL carry the repository's name. The check SHALL ask for the app's own name in `app.yaml`, and refuse it in a repository that `company-org` calls otherwise.
 
 #### Scenario: A new app
 
-- **GIVEN** `org` holds `product-api-loyalty: merchants`
+- **GIVEN** `company-org` holds `product-api-loyalty: merchants`
 - **WHEN** its first change is merged, with `name: loyalty` in `app.yaml`
 - **THEN** its image is `ghcr.io/pavedroads/product-api-loyalty`, and the draft's line that checks it names `pavedroads/product-api-loyalty`
 
@@ -77,7 +77,7 @@ An app keeps one name, and its repository has the type in front (`org/repositori
 
 ### Requirement: A new name of a repository stops nothing
 
-When a repository gets another name, a build that runs, or is started again later, SHALL end as it would have. The change in `org` comes first, so the check SHALL know the app under both names. The third job SHALL compare GitHub's number of the repository, which never changes, and no name. A repository with another number MUST count as another one, also when it has the old name.
+When a repository gets another name, a build that runs, or is started again later, SHALL end as it would have. The change in `company-org` comes first, so the check SHALL know the app under both names. The third job SHALL compare GitHub's number of the repository, which never changes, and no name. A repository with another number MUST count as another one, also when it has the old name.
 
 #### Scenario: A new name in the middle of a build
 

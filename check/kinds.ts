@@ -1,4 +1,4 @@
-// Our own kinds of file, such as app.yaml: `specs` knows them, and compares them with all others as they are on main.
+// Our own kinds of file, such as app.yaml: `company-specs` knows them, and compares them with all others as they are on main.
 import { checkRepository, kindOfPlace, readRepository } from "@pavedroads/specs";
 import { type Finding, page } from "./finding.ts";
 

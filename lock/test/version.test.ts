@@ -10,8 +10,8 @@ const called = (file: string, at: string): string => `pavedroads/platform-workfl
 
 describe("which file, and which version", () => {
   it("knows every kind of repository by its name", () =>
-    assert.deepEqual(["product-api-refunds", "refunds", "platform-cli", "security-scanning", "platform-images", "org", ".github", "team-checkout", "practice-app"].map(kindOf), ["app", "app", "tool", "tool", "repository", "repository", "repository", "repository", "app"]));
-  it("says of each name what the words of specs say", () => {
+    assert.deepEqual(["product-api-refunds", "refunds", "platform-cli", "security-scanning", "platform-images", "company-org", ".github", "team-checkout", "practice-app"].map(kindOf), ["app", "app", "tool", "tool", "repository", "repository", "repository", "repository", "app"]));
+  it("says of each name what the words of company-specs say", () => {
     for (const name of tools) assert.equal(kindOf(name), "tool", name);
     for (const name of plain) assert.equal(kindOf(name), "repository", name);
     for (const type of componentTypes) assert.equal(kindOf(appRepository(type, "loyalty")), "app", type);
@@ -37,9 +37,9 @@ describe("which file, and which version", () => {
     for (const list of ["", "app: []", "tool: [v1.4.2]"]) assert.match(wrong("app", "pavedroads/product-api-refunds", called("app", "refs/tags/v1.4.2"), () => list)!, /waits for Security/);
   });
   it("looks at the version of repository.yml only where nothing else is called", () => {
-    assert.match(wrong("repository", "pavedroads/handbook", called("repository", "refs/tags/v1.1.0"), ACCEPTED)!, /waits for Security/);
-    assert.match(wrong("repository", "pavedroads/handbook", called("repository", "refs/heads/main"), ACCEPTED)!, /no published version/);
-    assert.equal(wrong("repository", "pavedroads/handbook", called("repository", "refs/tags/v1.0.0"), ACCEPTED), undefined);
+    assert.match(wrong("repository", "pavedroads/company-handbook", called("repository", "refs/tags/v1.1.0"), ACCEPTED)!, /waits for Security/);
+    assert.match(wrong("repository", "pavedroads/company-handbook", called("repository", "refs/heads/main"), ACCEPTED)!, /no published version/);
+    assert.equal(wrong("repository", "pavedroads/company-handbook", called("repository", "refs/tags/v1.0.0"), ACCEPTED), undefined);
     assert.equal(wrong("repository", "pavedroads/product-api-refunds", called("repository", "refs/tags/v1.1.0"), ACCEPTED), undefined);
   });
   it("sends an app and a tool to the right file", () => {

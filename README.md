@@ -50,8 +50,8 @@ With Node 26:
 
 ```bash
 git clone https://github.com/pavedroads/platform-workflows && cd platform-workflows && npm ci --ignore-scripts
-npm test                          # images that are not ours come to the lock in every way we know, and none passes
-node check/check.ts ../handbook   # what the check says about a repository on your computer
+npm test                                  # images that are not ours come to the lock in every way we know, and none passes
+node check/check.ts ../company-handbook   # what the check says about a repository on your computer
 ```
 
 Is an image really ours? This says that our build made it, from `main` of that app. `gh` has to be signed in, with any account:
@@ -70,7 +70,7 @@ With `--format json --jq '.[].verificationResult.signature.certificate.sourceRep
 
 ## How it is released
 
-A change needs two other readers, one of them from Security: whoever changes this repository changes what "built by us" means. A new version counts once Security has added it to [build-versions.yaml](https://github.com/pavedroads/security-guardrails/blob/main/build-versions.yaml), and Dependabot opens a pull request with it in every repository that has a `.github/dependabot.yml`. Pave puts that file there, from [`org`](https://github.com/pavedroads/org/blob/main/settings/dependabot.yml). Nobody has to wait for it: whoever looks after a repository may write the new version into `ci.yml` at once. A version is never moved, so going back means writing the one before into `ci.yml`.
+A change needs two other readers, one of them from Security: whoever changes this repository changes what "built by us" means. A new version counts once Security has added it to [build-versions.yaml](https://github.com/pavedroads/security-guardrails/blob/main/build-versions.yaml), and Dependabot opens a pull request with it in every repository that has a `.github/dependabot.yml`. Pave puts that file there, from [`company-org`](https://github.com/pavedroads/company-org/blob/main/settings/dependabot.yml). Nobody has to wait for it: whoever looks after a repository may write the new version into `ci.yml` at once. A version is never moved, so going back means writing the one before into `ci.yml`.
 
 ## Where the rest is written
 

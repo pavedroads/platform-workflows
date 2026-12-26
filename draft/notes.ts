@@ -1,4 +1,4 @@
-// The number and the text of the next version (specs/release).
+// The number and the text of the next version (company-specs/release).
 export type Size = "patch" | "minor" | "major";
 export type Change = { text: string; number?: number; writer?: string; read?: string; size: Size; explains?: string; before?: string };
 export type Made = { images: string[]; files: string[]; commit: string; signer: string; repository: string };
