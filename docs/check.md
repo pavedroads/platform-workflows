@@ -47,7 +47,7 @@ A workflow is a program with rights, so a stranger must not be able to start or 
 
 ## Our own packages
 
-A package whose name begins with `@pavedroads/` comes from our repository of that name, at a commit of its `main`: `"@pavedroads/specs": "github:pavedroads/specs#<commit>"`. The check looks at `package.json` and at the lock file. GitHub also hands out the commits of a stranger's copy under our name, and nobody of ours has read those.
+A package whose name begins with `@pavedroads/` comes from its own repository, at a commit of `main` there: `@pavedroads/specs` from `specs`, and `@pavedroads/agents` from `platform-agents`, because a package has no team in front of its name. So its line is `"@pavedroads/agents": "github:pavedroads/platform-agents#<commit>"`. The check looks at `package.json` and at the lock file. GitHub also hands out the commits of a stranger's copy under our name, and nobody of ours has read those.
 
 What to do: take a commit from the list that the message names, and run `npm install`, so that the lock file follows.
 
