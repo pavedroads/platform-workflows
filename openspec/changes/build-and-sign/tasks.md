@@ -20,6 +20,9 @@ A task gets its tick when its whole test has passed. Each open one says what is 
 - [ ] 2.2 By hand, by an owner: make the first version of `platform-workflows`, because every repository calls it by version. Nothing can sign it yet, so compare it with its commit on `main`, and add it to `security-guardrails/build-versions.yaml`. See that this version checks the next pull request in `company-handbook`, and a commit straight to `main` in a team's wiki. Until the rule `versions` is on, an owner makes the next ones too.
   - Open: The first version is out, and it counts in `security-guardrails`. `company-handbook` and the wikis of all five teams call it. Their pull requests are checked, and so is each commit on `main` of a wiki. So far each of those came through a pull request, and none went straight to `main`.
 
+- [ ] 2.3 Compare each drawing with its picture, its boxes with the files they lead to, and the lists that it promises to show. The test changes a box, moves it, turns an arrow round, packs the source, and exports without the copy. It adds a component, a job, a folder and an app of another repository. Each one is named, and a picture that draw.io itself made is read.
+  - Open: Seen in the tests, and by hand over all our repositories. It counts there once they call the version that has it.
+
 ## 3. The lock
 
 - [ ] 3.1 Write the check of the Dockerfile's shape once, for the build and for `pave app check`. The test with the 27 bad files passes: each is refused with line, rule and base, and the two starter files go through.
