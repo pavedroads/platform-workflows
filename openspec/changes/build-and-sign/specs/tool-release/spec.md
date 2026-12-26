@@ -2,7 +2,7 @@
 
 ## Purpose
 
-How the seven tools that others install are built and signed before the yes to a version: platform-cli, platform-archetypes, platform-workflows, platform-clusters, platform-agents, security-guardrails and security-scanning.
+How the seven tools that others install are built and signed before the yes to a version: platform-agents, platform-archetypes, platform-cli, platform-clusters, platform-workflows, security-guardrails and security-scanning.
 
 ## ADDED Requirements
 
