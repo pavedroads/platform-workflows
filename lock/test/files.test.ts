@@ -78,7 +78,7 @@ const value = (text: string | boolean, github: object): unknown => {
 };
 
 describe("which runs of a tool wait for each other", () => {
-  const event = (event_name: string, run_id: number, sha: string, number?: number) => ({ event_name, run_id, sha, repository: "pavedroads/platform-pave", event: { pull_request: { number } } });
+  const event = (event_name: string, run_id: number, sha: string, number?: number) => ({ event_name, run_id, sha, repository: "pavedroads/platform-cli", event: { pull_request: { number } } });
   const { concurrency, jobs: { check } } = whole("tool.yml");
   const group = (github: object) => [value(concurrency!.group, github), value(check!.concurrency!.group, github)], ends = (github: object) => value(check!.concurrency!["cancel-in-progress"], github);
   it("merges are checked one after the other, and none is cut off, so the draft moves on", () => {

@@ -13,7 +13,7 @@ function place(t: TestContext, files: Record<string, string>) {
   mkdirSync(runner);
   for (const [path, text] of Object.entries(files)) { mkdirSync(dirname(join(folder, path)), { recursive: true }); writeFileSync(join(folder, path), text); }
   const run = (script: string, env: Record<string, string>) => {
-    const { status, stdout, stderr } = spawnSync("bash", [join(HOME, script)], { cwd: folder, encoding: "utf8", env: { PATH: process.env["PATH"], RUNNER_TEMP: runner, GITHUB_OUTPUT: join(folder, "output"), GITHUB_REPOSITORY: "pavedroads/platform-pave", ...env } });
+    const { status, stdout, stderr } = spawnSync("bash", [join(HOME, script)], { cwd: folder, encoding: "utf8", env: { PATH: process.env["PATH"], RUNNER_TEMP: runner, GITHUB_OUTPUT: join(folder, "output"), GITHUB_REPOSITORY: "pavedroads/platform-cli", ...env } });
     return { status, says: stdout + stderr };
   };
   const git = (...args: string[]): string => execFileSync("git", ["-C", join(folder, "theirs"), "-c", "user.name=Leila", "-c", "user.email=leila@checkout.example", "-c", "commit.gpgsign=false", ...args], { encoding: "utf8" }).trim();
@@ -64,8 +64,8 @@ describe("what the last job signs", () => {
     p.git("init", "-q"); p.git("add", "-A"); p.git("commit", "-qm", "One");
     const commit = p.git("rev-parse", "HEAD");
     writeFileSync(join(p.folder, "theirs", "planted"), "not in the commit");
-    assert.equal(p.run("tool/files.sh", { IMAGES: "{}", FILES: "[]", GITHUB_SHA: commit, GITHUB_REPOSITORY: "pavedroads/platform-golden-paths" }).status, 0);
-    assert.deepEqual(p.listOf(join(p.folder, "release", "platform-golden-paths.tgz")), ["platform-golden-paths/README.md", "platform-golden-paths/types/api.yaml"]);
+    assert.equal(p.run("tool/files.sh", { IMAGES: "{}", FILES: "[]", GITHUB_SHA: commit, GITHUB_REPOSITORY: "pavedroads/platform-archetypes" }).status, 0);
+    assert.deepEqual(p.listOf(join(p.folder, "release", "platform-archetypes.tgz")), ["platform-archetypes/README.md", "platform-archetypes/types/api.yaml"]);
   });
   it("is nothing for a tool that makes images only", t => {
     const p = place(t, {});

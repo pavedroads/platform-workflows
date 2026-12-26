@@ -26,7 +26,7 @@ An app's `ci.yml` SHALL call the build in 13 lines: when, which version, which r
 
 ### Requirement: Only the first job runs the team's code
 
-The first job, `app / check`, SHALL compile, test, and hold `app.yaml` and the Dockerfile against the rules (`security-guardrails/rules`). For the four types (`platform-golden-paths/component-types`) it alone runs the team's code. It MUST hold no secret and no right to write or sign. A pull request from a copy of the repository SHALL get this job only.
+The first job, `app / check`, SHALL compile, test, and hold `app.yaml` and the Dockerfile against the rules (`security-guardrails/rules`). For the four types (`platform-archetypes/component-types`) it alone runs the team's code. It MUST hold no secret and no right to write or sign. A pull request from a copy of the repository SHALL get this job only.
 
 #### Scenario: A hacked package looks for keys
 
@@ -53,7 +53,7 @@ The third job SHALL run none of the team's code, and read the Dockerfile at this
 
 ### Requirement: One merge, one image, one draft
 
-A merge SHALL give one image for all environments, and a run started again SHALL use the one signed for its commit. A run on `main` SHALL refresh the draft and its notes (`specs/release`), never back to an older commit. A draft that Pave froze (`platform-pave/releases`) it SHALL leave alone, and begin the next. Each run leaves its request for Pave (`platform-pave/github-link`).
+A merge SHALL give one image for all environments, and a run started again SHALL use the one signed for its commit. A run on `main` SHALL refresh the draft and its notes (`specs/release`), never back to an older commit. A draft that Pave froze (`platform-cli/releases`) it SHALL leave alone, and begin the next. Each run leaves its request for Pave (`platform-cli/github-link`).
 
 #### Scenario: A broken run
 

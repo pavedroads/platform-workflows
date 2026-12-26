@@ -31,5 +31,5 @@ None. This is the first change.
 
 - Owner: Platform. A change here, also a robot's, needs two other readers, one from Security.
 - Leans on `platform-images/copies` for the bases, `security-guardrails/rules` for accepted versions and blocked images, `specs/evidence` and `specs/release`.
-- Used by every app (`platform-golden-paths/starter-code`), by every other repository for its check, by `platform-pave/releases`, `platform-pave/github-link`, and by `platform-clusters/last-check`, which accepts both builds, for apps and tools.
+- Used by every app (`platform-archetypes/starter-code`), by every other repository for its check, by `platform-cli/releases`, `platform-cli/github-link`, and by `platform-clusters/last-check`, which accepts both builds, for apps and tools.
 - If this repository is broken, nothing new is built anywhere. What runs goes on.

@@ -2,17 +2,17 @@
 
 ## Purpose
 
-How the seven tools that others install are built and signed before the yes to a version: platform-pave, platform-golden-paths, platform-workflows, platform-clusters, platform-agents, security-guardrails and security-scanning.
+How the seven tools that others install are built and signed before the yes to a version: platform-cli, platform-archetypes, platform-workflows, platform-clusters, platform-agents, security-guardrails and security-scanning.
 
 ## ADDED Requirements
 
 ### Requirement: Signed before the yes, from the commit that was asked for
 
-A merge SHALL only refresh the draft (`specs/release`). Pave starts the signed build when somebody asks for a version, and the yes comes after it, for exactly what was signed (`platform-pave/releases`). When `main` has moved on before the build starts, the build SHALL stop, and somebody asks again. When the tag of this version exists, it SHALL stop too. It SHALL sign for these seven only, from `main`, and only when Pave, an owner, the tool's team or, for `platform-clusters`, Security started it.
+A merge SHALL only refresh the draft (`specs/release`). Pave starts the signed build when somebody asks for a version, and the yes comes after it, for exactly what was signed (`platform-cli/releases`). When `main` has moved on before the build starts, the build SHALL stop, and somebody asks again. When the tag of this version exists, it SHALL stop too. It SHALL sign for these seven only, from `main`, and only when Pave, an owner, the tool's team or, for `platform-clusters`, Security started it.
 
 #### Scenario: One more merge
 
-- **GIVEN** Mateo asked for platform-golden-paths v2.3.0
+- **GIVEN** Mateo asked for platform-archetypes v2.3.0
 - **WHEN** a change by Elin is merged before the build starts
 - **THEN** nothing is built, and the next ask has Elin's change in the list
 
@@ -24,7 +24,7 @@ The build SHALL have the same three jobs and the same lock as an app's (`platfor
 
 - **GIVEN** a new `pave` for Linux, macOS and Windows
 - **WHEN** the file for Windows can't be built
-- **THEN** no version comes out, and `pave release status platform-pave` says why
+- **THEN** no version comes out, and `pave release status platform-cli` says why
 
 ### Requirement: Without Pave it is signed, and gets no version
 
@@ -67,5 +67,5 @@ An owner of the organisation SHALL publish each tool's first version by hand, fr
 
 #### Scenario: The first pave
 
-- **WHEN** an owner has published `platform-pave` v1.0.0 by hand
+- **WHEN** an owner has published `platform-cli` v1.0.0 by hand
 - **THEN** its files pass the same check as later ones

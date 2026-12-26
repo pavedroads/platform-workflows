@@ -2,7 +2,7 @@
 //   node lock/version.ts <app|tool|repository> <owner/repository> <the file that was called, with its version>
 import { fileAtGitHub, silent } from "./ask.ts";
 
-const TOOLS = ["platform-agents", "platform-clusters", "platform-golden-paths", "platform-pave", "platform-workflows", "security-guardrails", "security-scanning"];
+const TOOLS = ["platform-agents", "platform-archetypes", "platform-cli", "platform-clusters", "platform-workflows", "security-guardrails", "security-scanning"];
 const PLAIN = [".github", "handbook", "org", "platform-deployments", "platform-images", "security-scanning-results", "specs"];
 
 /** What a repository is, by its name. Nobody can choose it in a pull request. What is none of ours is an app, whether it is called product-api-loyalty or anything else. */

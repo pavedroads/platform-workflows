@@ -87,9 +87,9 @@ describe("seen.sh: after the signature", () => {
 
 describe("release.sh: the files of a version", () => {
   const release = (t: TestContext, { version = "", ...answers }: Record<string, string> = {}) => {
-    const p = place(t, { "draft-refresh": "v1.0.2\n", "draft-attach": '[{"name":"pave-linux-x64.gz","sha256":"1"}]', proof: proof("", "", "pavedroads/platform-pave"), ...answers });
+    const p = place(t, { "draft-refresh": "v1.0.2\n", "draft-attach": '[{"name":"pave-linux-x64.gz","sha256":"1"}]', proof: proof("", "", "pavedroads/platform-cli"), ...answers });
     p.put("release/pave-linux-x64.gz", "one");
-    return p.run("tool/release.sh", { IMAGES: `{"people":{"digest":"${DIGEST}","signed":true}}`, VERSION: version, GITHUB_REPOSITORY: "pavedroads/platform-pave" });
+    return p.run("tool/release.sh", { IMAGES: `{"people":{"digest":"${DIGEST}","signed":true}}`, VERSION: version, GITHUB_REPOSITORY: "pavedroads/platform-cli" });
   };
   it("Pave can't start", t => {
     const { status, request, summary, asked } = release(t);
@@ -102,7 +102,7 @@ describe("release.sh: the files of a version", () => {
     const { status, asked, request } = release(t, { version: "v1.0.2", "no-proof": BRANCH });
     assert.deepEqual([status, request], [1, ""]);
     // The strict line, as it stands on the page: a published version of our build, main of this tool, and this commit.
-    assert.match(asked, /attestation verify release\/pave-linux-x64\.gz --repo pavedroads\/platform-pave --cert-identity \S+@refs\/tags\/v1\.2\.0 --source-ref refs\/heads\/main --source-digest abc123 --deny-self-hosted-runners/);
+    assert.match(asked, /attestation verify release\/pave-linux-x64\.gz --repo pavedroads\/platform-cli --cert-identity \S+@refs\/tags\/v1\.2\.0 --source-ref refs\/heads\/main --source-digest abc123 --deny-self-hosted-runners/);
     assert.ok(!asked.includes("draft attach"), "it came to the draft");
   });
   it("says that a version holds this commit already", t => assert.match(release(t, { "draft-refresh": "\n" }).summary, /a version holds it already/));
