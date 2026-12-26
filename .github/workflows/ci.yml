@@ -10,7 +10,7 @@ permissions: {}
 
 jobs:
   tool:
-    uses: pavedroads/platform-workflows/.github/workflows/tool.yml@v1.3.2
+    uses: pavedroads/platform-workflows/.github/workflows/tool.yml@v1.3.3
     permissions:
       contents: write        # the draft release
       packages: write        # no image here, but tool.yml has a job for one
