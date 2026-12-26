@@ -1,5 +1,5 @@
-# The one build for every app. Three jobs on three machines that do not trust each other:
-# the first runs the team's code and may do nothing, the second makes the image and can't sign, the third signs and runs nothing of the team.
+# The one build for every app. Each job has a machine of its own, and none believes the one before:
+# `check` runs the team's code and may do nothing else, `build` makes the image and can't sign, `sign` signs and runs nothing of the team.
 # Called by version, never by commit. It takes no setting, because GitHub's record would not show how a setting stood.
 name: app
 on:

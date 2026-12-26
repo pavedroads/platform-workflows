@@ -4,6 +4,8 @@
 
 Every app calls one shared build, and our tools have a sister of it. Both run on GitHub's machines, never on ours, because a stranger's code could end up there. Their signature is the first of two locks in front of production. What ran on GitHub stands further down, and so does what nobody has tried. A digest is the fingerprint of an image.
 
+![The ci.yml of an app calls a build whose jobs each run on a new machine of GitHub. The job that runs the code of the team may only read. The last job runs none of that code, checks the image itself and signs it, and then Pave starts it.](../../../docs/drawings/jobs.png)
+
 ## Goals / Non-Goals
 
 **Goals:** nobody gets our signature on something we did not build, not even with a stolen laptop. A team keeps 13 lines. A no says what to do next.
@@ -25,6 +27,8 @@ Every app calls one shared build, and our tools have a sister of it. Both run on
 **The lock looks at layers, not at papers.** An image is a stack of layers, with those of its base at the bottom. GitHub's record does not name the base, and the builder's is only as good as the job that wrote it. A first version looked at the bottom only: 19 of 28 strange images would have passed.
 
 **`custom` leans on the builder.** The team's own lines run inside it, so counting can't help. It works under a policy of ours and records every image it used. That record also holds e-mail addresses, so only its list of images leaves the job.
+
+**A drawing is two files.** The source is plain text, so a search finds an old name in it, the look for private things reads it, and a pull request shows what changed. The picture carries a copy of it that draw.io put there, so the check compares the two and needs no draw.io. Looked at: one file that is both, which hides its words. Making the picture in our run, which would bring a big program of others into the build. And only a rule in the handbook, which nobody remembers on the right day.
 
 **The builder is BuildKit, by digest, from our own list.** GitHub's machines bring an old one, which can be fooled about layers. What lists the parts (SPDX 2.3) is there too.
 

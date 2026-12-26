@@ -24,6 +24,34 @@ An app's `ci.yml` SHALL call the build in 13 lines: when, which version, which r
 - **WHEN** Elin's pull request in `company-handbook` names an action by its version
 - **THEN** the check fails, and shows the commit to write
 
+### Requirement: A drawing fits its picture and its repository
+
+`repository.yml` SHALL refuse a picture that was not made from the drawing beside it, a box that leads to a file that is gone, and a drawing that lacks something it promises to show: each component of `app.yaml`, each job of a workflow, each file of a folder. A drawing that lacks something of another repository gets a note, and so does a README without one.
+
+#### Scenario: Somebody changes the drawing and forgets the picture
+
+- **WHEN** Mateo changes a box in `docs/drawings/jobs.drawio`, and leaves `jobs.png` as it was
+- **THEN** the check fails, names the picture and the box, and says how to export it again
+
+#### Scenario: A component joins the app
+
+- **WHEN** Leila adds the component `sender` to `app.yaml` of payments, and not to its drawing
+- **THEN** the check fails, and says that `sender` is not on it
+
+#### Scenario: Another repository has something new
+
+- **WHEN** payments opens to one more app, and the drawing in the wiki of Checkout does not name it
+- **THEN** the next check of that wiki leaves a note with the name, and stays green
+
+### Requirement: The README opens with the jobs and their rights
+
+The README SHALL open with a drawing of `app.yml`: each job on its own machine, what it may do, and what it hands to the next. It SHALL name every job of that file, and show the right to sign at the one job that has it.
+
+#### Scenario: A fifth job
+
+- **WHEN** Elin adds a job to `app.yml`, and the drawing does not name it
+- **THEN** the check of that pull request fails, and names the job
+
 ### Requirement: Only the first job runs the team's code
 
 The first job, `app / check`, SHALL compile, test, and hold `app.yaml` and the Dockerfile against the rules (`security-guardrails/rules`). For the four types (`platform-archetypes/component-types`) it alone runs the team's code. It MUST hold no secret and no right to write or sign. A pull request from a copy of the repository SHALL get this job only.

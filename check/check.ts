@@ -6,6 +6,7 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { companyOnMain } from "@pavedroads/specs";
+import { checkDrawings, looksElsewhere } from "./drawings.ts";
 import { type Finding, page, print } from "./finding.ts";
 import { Repository } from "./git.ts";
 import { checkKinds } from "./kinds.ts";
@@ -48,11 +49,11 @@ export function versionsAtGitHub(): Versions {
   };
 }
 
-export type Result = { found: Finding[]; unknown: string[] };
+export type Result = { found: Finding[]; unknown: string[]; notes: string[] };
 
-/** Each part for itself, so that one broken part hides no other. */
-export function checkRepository(folder: string, range: string | undefined, versionsOf: Versions, onMain: OnMain): Result {
-  const repository = new Repository(folder), files = repository.files(), found: Finding[] = [], unknown: string[] = [];
+/** Each part for itself, so that one broken part hides no other. `name` is the one that the repository has at GitHub. */
+export function checkRepository(folder: string, range: string | undefined, versionsOf: Versions, onMain: OnMain, name = basename(resolve(folder)), company?: Record<string, string>): Result {
+  const repository = new Repository(folder), files = repository.files(), found: Finding[] = [], unknown: string[] = [], notes: string[] = [];
   const part = (name: string, look: () => Finding[]): void => {
     try { found.push(...look()); } catch (error) { unknown.push(`${name}: ${(error as Error).message.split("\n")[0]}`); }
   };
@@ -62,19 +63,25 @@ export function checkRepository(folder: string, range: string | undefined, versi
   for (const file of files.filter(startsPrograms)) part(file, () => checkWorkflow(file, text(file), versionsOf));
   for (const file of files.filter(namesPackages)) part(file, () => checkPins(file, text(file), onMain));
   part("links", () => brokenLinks(files, text));
+  part("drawings", () => { const drawings = checkDrawings(files, path => repository.read(path), name, company); notes.push(...drawings.notes); return drawings.found; });
   part("openspec", () => checkSpecs(folder));
-  return { found, unknown };
+  return { found, unknown, notes };
 }
 
 if (import.meta.main) {
   const [folder = ".", range] = process.argv.slice(2);
-  const onMain = commitsAt(), { found, unknown } = checkRepository(folder, range, versionsAtGitHub(), onMain);
+  const name = basename(process.env["GITHUB_REPOSITORY"] ?? resolve(folder));
+  let asked: ReturnType<typeof companyOnMain> | undefined;
+  const company = () => asked ??= companyOnMain(), here = new Repository(folder);
+  const others = looksElsewhere(here.files(), path => here.read(path)) ? await company().catch(() => undefined) : undefined;
+  const onMain = commitsAt(), { found, unknown, notes } = checkRepository(folder, range, versionsAtGitHub(), onMain, name, others);
   onMain.done();
   try {
-    const kinds = await checkKinds(folder, basename(process.env["GITHUB_REPOSITORY"] ?? resolve(folder)), companyOnMain);
+    const kinds = await checkKinds(folder, name, company);
     found.push(...kinds.found);
-    for (const note of kinds.notes) console.log(`Note: ${note}`);
+    notes.push(...kinds.notes);
   } catch (error) { unknown.push(`our kinds of file: ${(error as Error).message.split("\n")[0]}`); }
+  for (const note of notes) console.log(process.env["GITHUB_ACTIONS"] === "true" ? `::notice title=Good to know::${note.replaceAll("%", "%25")}` : `Note: ${note}`);
   for (const f of found) process.stdout.write(print(f));
   for (const what of unknown) process.stdout.write(`::error title=Could not be checked::${what.replaceAll("%", "%25")}. This is not your mistake. Start the run again.\n`);
   const says = found.length + unknown.length === 0 ? "Nothing is wrong." : `${found.length} ${found.length === 1 ? "thing is" : "things are"} wrong${unknown.length ? `, and ${unknown.length} could not be checked` : ""}.`;

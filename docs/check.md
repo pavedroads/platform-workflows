@@ -55,6 +55,31 @@ What to do: take a commit from the list that the message names, and run `npm ins
 
 A link leads to a file or a part of a page that is not here. Links to other sites are not looked at.
 
+## Drawings
+
+A drawing lies in `docs/drawings/` as two files: `jobs.drawio` is the source, and `jobs.png` is the picture that the README shows. draw.io puts a copy of the source into the picture, so this check compares the two without draw.io. It also looks whether the drawing is still true. How to change one: [Change a drawing](https://pavedroads.github.io/company-handbook/do/change-a-drawing/).
+
+| The check says | What to do |
+|---|---|
+| The picture is not the one of its drawing | The source changed, and the picture did not. Export it again over the old one. |
+| A picture that does not know its drawing | It was exported without the copy inside. Export it again, with "Include a copy of my diagram". |
+| A drawing leads nowhere | A box leads to a file or a folder that is gone. Mend the link of that box, or take the box out. |
+| A drawing that is not true any more | It promises to name everything on a list, and something is missing. Draw it, and export the picture again. |
+| A drawing without words | Say between the brackets of the picture what it shows, for everybody who can't see it. |
+| A drawing hides in a picture | Its source is not beside it. Then nobody can search in it, or see in a pull request what changed. |
+| A drawing that nobody can read | The source is packed. In draw.io take the tick away at File, Properties, Compressed. |
+
+**What a drawing promises** stands in its boxes and frames. draw.io shows it under Edit, Edit Data:
+
+| Word | What it says | For example |
+|---|---|---|
+| `covers` | the drawing names everything on this list | `app.yaml`: each component, what it keeps, who calls it and whom it calls, with the arrows |
+| | | `.github/workflows/app.yml`: each job |
+| | | `contracts/*/`: each folder there. `apps/*/*.yaml`: whatever stands in the place of the last star. `!docs` leaves something out |
+| `also` | this box stands for more names than it shows | `pave-api pave-cells` |
+
+A list of another repository has that name in front, such as `product-api-ledger:app.yaml`, or `company-org:repositories.yaml=platform` for all repositories of a team. Nobody there can know of your drawing, so the check only leaves a note and stays green. The same goes for a README that shows no drawing at all.
+
 ## Kinds of file
 
 `app.yaml`, the file of a team, the card of an image, a skill: `company-specs` has a [contract](https://github.com/pavedroads/company-specs/tree/main/contracts) for each of our own kinds of file. The check reads yours together with the files of all other repositories as they are on `main`, so it also finds a name that nobody else knows. It says the line, what is wrong and what to write.

@@ -4,6 +4,10 @@ One shared build: checks, builds once, signs, and leaves the release to Pave. Wh
 
 Three files that every other repository calls by its version. Nobody has a key or a token here that lasts. Our clusters start only what these files signed, and the copies that [`platform-images`](https://github.com/pavedroads/platform-images) signed.
 
+![The ci.yml of an app calls a build whose jobs each run on a new machine of GitHub. The job that runs the code of the team may only read. The last job runs none of that code, checks the image itself and signs it, and then Pave starts it.](docs/drawings/jobs.png)
+
+*Its source is [jobs.drawio](docs/drawings/jobs.drawio), and [this is how to change it](https://pavedroads.github.io/company-handbook/do/change-a-drawing/).*
+
 | File | For whom | What it does |
 |---|---|---|
 | `app.yml` | every app | checks and tests a change, makes one image from the merge, signs it, and keeps the draft of the next version ready |
@@ -42,7 +46,7 @@ The app needs a `package.json` with `test` and `build`, or a `pom.xml`. What goe
 
 It takes about three minutes, and longer when all our machines at GitHub are busy. Something is red? Open the job with the red cross, and read its last lines. `app / check` is the one that counts: it is red too when the first one said no.
 
-Three jobs on three machines do not trust each other. The first runs the team's code and may do nothing. The second makes the image from a build file that we write ourselves, and can't sign. The third runs nothing of the team, looks at the finished image in the registry, and only then signs.
+Each job runs on a machine of its own, and none believes the one before. `check` runs the team's code and may do nothing else. `build` makes the image from a build file that we write ourselves, and can't sign. `sign` runs nothing of the team, looks at the finished image in the registry, and only then signs.
 
 ## Try it in five minutes
 
