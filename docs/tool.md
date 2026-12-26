@@ -1,6 +1,6 @@
 # A tool
 
-`platform-cli`, `platform-archetypes`, `platform-workflows`, `platform-clusters`, `security-guardrails`, `security-scanning` and `platform-agents` are what others install. Each merge into an app makes a new version, and a tool gets one only when somebody asks for it and somebody else says yes. That yes is for exact bytes, so the signed build comes before it, and nothing comes out until then.
+`platform-agents`, `platform-archetypes`, `platform-cli`, `platform-clusters`, `platform-workflows`, `security-guardrails` and `security-scanning` are what others install. Each merge into an app makes a new version, and a tool gets one only when somebody asks for it and somebody else says yes. That yes is for exact bytes, so the signed build comes before it, and nothing comes out until then.
 
 ## What a tool needs
 
