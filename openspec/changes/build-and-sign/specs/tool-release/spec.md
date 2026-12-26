@@ -63,7 +63,7 @@ What was published stays (`specs/release`), so a newer version mends it. Until t
 
 ### Requirement: The first version is made by hand
 
-Before there is a Pave, an owner of the organisation SHALL publish each tool's first version by hand, from `main`, built and signed as always. For `platform-workflows` nothing can sign yet, so Security compares it with `main`. Then the rule `versions` goes on (`org/github-settings`).
+An owner of the organisation SHALL publish each tool's first version by hand, from `main`, built and signed as always. For `platform-workflows` nothing can sign yet, so Security compares it with `main`. Once Pave has brought out the next version of a tool, the rule `versions` goes on there (`org/github-settings`).
 
 #### Scenario: The first pave
 
