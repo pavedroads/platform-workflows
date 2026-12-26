@@ -1,5 +1,5 @@
 // A package of ours comes from its own repository, at a commit of `main` there. GitHub also hands out the commits of a stranger's copy under our name,
-// and with such a commit of `specs` somebody would bring their own check.
+// and with such a commit of `company-specs` somebody would bring their own check.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -7,15 +7,15 @@ import { basename, join } from "node:path";
 import { plain, tools } from "@pavedroads/specs/words";
 import { type Finding, page } from "./finding.ts";
 
-/** Where a package of ours lives: @pavedroads/agents in platform-agents, and @pavedroads/specs in specs. */
-const homeOf = (name: string): string => { const short = name.replace("@pavedroads/", ""); return [...tools, ...plain].find(repository => repository.replace(/^(platform|security)-/, "") === short) ?? short; };
+/** Where a package of ours lives: @pavedroads/agents in platform-agents, and @pavedroads/specs in company-specs. */
+const homeOf = (name: string): string => { const short = name.replace("@pavedroads/", ""); return [...tools, ...plain].find(repository => repository.replace(/^(company|platform|security)-/, "") === short) ?? short; };
 
 /** Is this commit part of `main` of a repository of ours? */
 export type OnMain = (repository: string, commit: string) => boolean;
 
 export const namesPackages = (path: string): boolean => /^(package|package-lock|npm-shrinkwrap)\.json$/.test(basename(path));
 
-// "github:pavedroads/specs#<commit>" in a package.json, "git+ssh://git@github.com/pavedroads/specs.git#<commit>" in a lock file.
+// "github:pavedroads/company-specs#<commit>" in a package.json, "git+ssh://git@github.com/pavedroads/company-specs.git#<commit>" in a lock file.
 const PLACE = /^(?:github:|git\+(?:ssh:\/\/git@|https:\/\/)github\.com\/)?([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:#(.*))?$/i;
 
 export function checkPins(file: string, text: string, onMain: OnMain): Finding[] {

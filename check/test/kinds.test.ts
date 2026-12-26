@@ -9,7 +9,7 @@ import { print } from "../finding.ts";
 import { checkKinds } from "../kinds.ts";
 
 const company = readCompany(join(dirname(fileURLToPath(import.meta.resolve("@pavedroads/specs"))), "company"));
-const refunds = company["product-api-refunds/app.yaml"]!, list = "org/repositories.yaml";
+const refunds = company["product-api-refunds/app.yaml"]!, list = "company-org/repositories.yaml";
 /** What lies in one repository of the company, as its own folder has it. */
 const own = (files: Record<string, string>, name: string) => Object.fromEntries(Object.entries(files).filter(([file]) => file.startsWith(`${name}/`)).map(([file, text]) => [file.slice(name.length + 1), text]));
 
@@ -39,24 +39,24 @@ describe("our kinds of file", () => {
   it("leaves starter code and examples alone", async t =>
     assert.deepEqual((await checkKinds(folderWith(t, { "start/node/types/api/app.yaml": refunds.replace(/^tier:.*$/m, "tier: starter-tier") }), "platform-archetypes", async () => company)).found, []));
   it("asks nobody when there is no such file", async t =>
-    assert.deepEqual(await checkKinds(folderWith(t, { "README.md": "hello" }), "specs", async () => { throw new Error("asked"); }), { found: [], notes: [] }));
+    assert.deepEqual(await checkKinds(folderWith(t, { "README.md": "hello" }), "company-specs", async () => { throw new Error("asked"); }), { found: [], notes: [] }));
   it("A new app", async t => {
     const loyalty = "apiVersion: pavedroads.dev/v1\nkind: App\nname: loyalty\nowner: merchants\npurpose: Gives points for each purchase\ntier: low\ndata: internal\ncomponents:\n  api:\n    type: api\n";
     const look = (repository: string) => checkKinds(folderWith(t, { "app.yaml": loyalty }), repository, async () => ({ ...company, [list]: `${company[list]}product-api-loyalty: merchants\n` }));
     assert.deepEqual(await look("product-api-loyalty"), { found: [], notes: [] });
     const { found } = await look("loyalty");
     assert.deepEqual(found.map(f => [f.file, f.line]), [["app.yaml", 3]]);
-    assert.match(found[0]!.says, /^org says loyalty lives in product-api-loyalty, and this repository is called loyalty\./);
+    assert.match(found[0]!.says, /^company-org says loyalty lives in product-api-loyalty, and this repository is called loyalty\./);
   });
   it("A new name in the middle of a build", async t => {
-    // For a minute org says the new name, and everything of the app still lies under the old one.
+    // For a minute company-org says the new name, and everything of the app still lies under the old one.
     const line = "product-api-payments: {team: checkout, was: app-api-payments}", now: Record<string, string> = { ...company, [list]: company[list]!.replace(/^product-api-payments: .*$/m, line) };
     const { "product-api-payments/app.yaml": payments, ...others } = now, between = { ...others, "app-api-payments/app.yaml": payments! };
     assert.ok(now[list]!.includes(`\n${line}\n`));
     for (const main of [between, now]) for (const repository of ["app-api-payments", "product-api-payments"])
       assert.deepEqual(await checkKinds(folderWith(t, { "app.yaml": payments!.replace(/^purpose: .*$/m, "purpose: Says it in other words") }), repository, async () => main), { found: [], notes: [] }, repository);
-    // The change in org that brings it about: refused without the old name, and right with it.
-    const before = { ...between, [list]: company[list]!.replace(/^product-api-payments: .*$/m, "app-api-payments: checkout") }, inOrg = (text: string) => checkKinds(folderWith(t, { ...own(before, "org"), "repositories.yaml": text }), "org", async () => before);
+    // The change in company-org that brings it about: refused without the old name, and right with it.
+    const before = { ...between, [list]: company[list]!.replace(/^product-api-payments: .*$/m, "app-api-payments: checkout") }, inOrg = (text: string) => checkKinds(folderWith(t, { ...own(before, "company-org"), "repositories.yaml": text }), "company-org", async () => before);
     assert.deepEqual((await inOrg(now[list]!)).found, []);
     assert.match((await inOrg(company[list]!)).found.map(f => f.says).join("\n"), /^product-api-payments: say what it was called before\./);
   });

@@ -8,7 +8,7 @@ How the seven tools that others install are built and signed before the yes to a
 
 ### Requirement: Signed before the yes, from the commit that was asked for
 
-A merge SHALL only refresh the draft (`specs/release`). Pave starts the signed build when somebody asks for a version, and the yes comes after it, for exactly what was signed (`platform-cli/releases`). When `main` has moved on before the build starts, the build SHALL stop, and somebody asks again. When the tag of this version exists, it SHALL stop too. It SHALL sign for these seven only, from `main`, and only when Pave, an owner, the tool's team or, for `platform-clusters`, Security started it.
+A merge SHALL only refresh the draft (`company-specs/release`). Pave starts the signed build when somebody asks for a version, and the yes comes after it, for exactly what was signed (`platform-cli/releases`). The build SHALL stop when `main` has moved on before it starts, and somebody asks again. It SHALL also stop when the tag of this version exists. It SHALL sign for these seven only, from `main`, and only when Pave, an owner, the tool's team or, for `platform-clusters`, Security started it.
 
 #### Scenario: One more merge
 
@@ -53,7 +53,7 @@ The page of each version SHALL show two lines that check a file: a short one, an
 
 ### Requirement: A bad version is replaced, never mended
 
-What was published stays (`specs/release`), so a newer version mends it. Until then the one before SHALL work as it did.
+What was published stays (`company-specs/release`), so a newer version mends it. Until then the one before SHALL work as it did.
 
 #### Scenario: Back to the one before
 
@@ -63,7 +63,7 @@ What was published stays (`specs/release`), so a newer version mends it. Until t
 
 ### Requirement: The first version is made by hand
 
-An owner of the organisation SHALL publish each tool's first version by hand, from `main`, built and signed as always. For `platform-workflows` nothing can sign yet, so Security compares it with `main`. Once Pave has brought out the next version of a tool, the rule `versions` goes on there (`org/github-settings`).
+An owner of the organisation SHALL publish each tool's first version by hand, from `main`, built and signed as always. For `platform-workflows` nothing can sign yet, so Security compares it with `main`. Once Pave has brought out the next version of a tool, the rule `versions` goes on there (`company-org/github-settings`).
 
 #### Scenario: The first pave
 

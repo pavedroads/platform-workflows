@@ -3,7 +3,7 @@
 import { fileAtGitHub, silent } from "./ask.ts";
 
 const TOOLS = ["platform-agents", "platform-archetypes", "platform-cli", "platform-clusters", "platform-workflows", "security-guardrails", "security-scanning"];
-const PLAIN = [".github", "handbook", "org", "platform-deployments", "platform-images", "security-scanning-results", "specs"];
+const PLAIN = [".github", "company-handbook", "company-org", "company-specs", "platform-deployments", "platform-images", "security-scanning-results"];
 
 /** What a repository is, by its name. Nobody can choose it in a pull request. What is none of ours is an app, whether it is called product-api-loyalty or anything else. */
 export const kindOf = (name: string): "app" | "tool" | "repository" => TOOLS.includes(name) ? "tool" : PLAIN.includes(name) || name.startsWith("team-") ? "repository" : "app";
