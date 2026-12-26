@@ -8,7 +8,7 @@ Rule SEC-10, checked in the one job that can sign. No signature for an image on 
 
 ### Requirement: The Dockerfile has one exact shape
 
-For the four types (`platform-golden-paths/component-types`) the whole file SHALL have one shape: one `FROM` with a base of ours, by tag and digest, lines that copy from `build/` to `/app/`, and one `ENTRYPOINT`. Anything else is refused, even a comment. The answer SHALL name the line, the rule and the base to use.
+For the four types (`platform-archetypes/component-types`) the whole file SHALL have one shape: one `FROM` with a base of ours, by tag and digest, lines that copy from `build/` to `/app/`, and one `ENTRYPOINT`. Anything else is refused, even a comment. The answer SHALL name the line, the rule and the base to use.
 
 #### Scenario: Owen takes a base from the web
 

@@ -24,7 +24,7 @@ When the checks of a pull request pass, Pave SHALL start its image as a preview:
 
 ### Requirement: Its signature is good for a preview only
 
-The image of a preview SHALL pass the same lock (`platform-workflows/base-lock`) and be signed with the number of its pull request, never as `main`. Whatever its run asks Pave for, it SHALL get this preview and nothing else (`platform-pave/github-link`).
+The image of a preview SHALL pass the same lock (`platform-workflows/base-lock`) and be signed with the number of its pull request, never as `main`. Whatever its run asks Pave for, it SHALL get this preview and nothing else (`platform-cli/github-link`).
 
 #### Scenario: A branch asks for more
 

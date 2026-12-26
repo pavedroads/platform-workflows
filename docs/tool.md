@@ -1,6 +1,6 @@
 # A tool
 
-`platform-pave`, `platform-golden-paths`, `platform-workflows`, `platform-clusters`, `security-guardrails`, `security-scanning` and `platform-agents` are what others install. Each merge into an app makes a new version, and a tool gets one only when somebody asks for it and somebody else says yes. That yes is for exact bytes, so the signed build comes before it, and nothing comes out until then.
+`platform-cli`, `platform-archetypes`, `platform-workflows`, `platform-clusters`, `security-guardrails`, `security-scanning` and `platform-agents` are what others install. Each merge into an app makes a new version, and a tool gets one only when somebody asks for it and somebody else says yes. That yes is for exact bytes, so the signed build comes before it, and nothing comes out until then.
 
 ## What a tool needs
 
@@ -67,10 +67,10 @@ Somebody from the tool's team opens Actions, `ci`, "Run workflow", on `main`. Fo
 
 An owner of the organisation made the first version of each tool this way, and makes the next ones too as long as nobody has a passkey for a yes. The draft and its files have to come from the same commit, so:
 
-1. Start the run on the newest `main`, and merge nothing until the version is out. A merge in between makes a new draft without the files. The files of `platform-pave` carry their version, and "Run workflow" does not know it. So start that one like this, with the version that the draft has:
+1. Start the run on the newest `main`, and merge nothing until the version is out. A merge in between makes a new draft without the files. The files of `platform-cli` carry their version, and "Run workflow" does not know it. So start that one like this, with the version that the draft has:
 
    ```bash
-   gh api repos/pavedroads/platform-pave/dispatches -f event_type=release -f 'client_payload[version]=v1.0.1'
+   gh api repos/pavedroads/platform-cli/dispatches -f event_type=release -f 'client_payload[version]=v1.0.1'
    ```
 
 2. Open the draft. It has to show "Is it ours?" with two lines, and its last line names the newest commit of `main`. Download the file, and run both lines. Both have to say yes.

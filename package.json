@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@fission-ai/openspec": "2.4.1",
-    "@pavedroads/specs": "github:pavedroads/specs#3b759cc918634861b03e5d7a550cf92103986d41",
+    "@pavedroads/specs": "github:pavedroads/specs#d814c5b48067508331c9f6d344bb115575443a05",
     "yaml": "2.9.1"
   },
   "overrides": {
