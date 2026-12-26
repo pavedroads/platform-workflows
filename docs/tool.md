@@ -41,6 +41,8 @@ files: [pave-linux-x64.gz]             # what `npm run build` leaves in release/
 
 ## What happens
 
+So far no version of a tool has come out through Pave. This is how it goes:
+
 | When | What |
 |---|---|
 | a pull request | `tool / check`: the check for every repository, then your tests and your build. `draft`, `build`, `sign` and `sign the files` are grey here, and that is right |
@@ -63,11 +65,16 @@ What came out stays: a tag never moves, and nobody can take a version away from 
 
 Somebody from the tool's team opens Actions, `ci`, "Run workflow", on `main`. For `platform-clusters` an owner who belongs to Security may do it too, because a flaw can't wait for a team. The summary of the run shows each image with its digest, and `platform-clusters` can name it without a version.
 
-The first version of a tool is made this way too, by an owner of the organisation. The draft and its files have to come from the same commit, so:
+An owner of the organisation made the first version of each tool this way, and makes the next ones too as long as nobody has a passkey for a yes. The draft and its files have to come from the same commit, so:
 
-1. Start the run on the newest `main`, and merge nothing until the version is out. A merge in between makes a new draft without the files.
+1. Start the run on the newest `main`, and merge nothing until the version is out. A merge in between makes a new draft without the files. The files of `platform-pave` carry their version, and "Run workflow" does not know it. So start that one like this, with the version that the draft has:
+
+   ```bash
+   gh api repos/pavedroads/platform-pave/dispatches -f event_type=release -f 'client_payload[version]=v1.0.1'
+   ```
+
 2. Open the draft. It has to show "Is it ours?" with two lines, and its last line names the newest commit of `main`. Download the file, and run both lines. Both have to say yes.
-3. `gh release edit v1.0.0 --draft=false`
+3. `gh release edit <version> --draft=false`
 
 Is one of the two lines missing, or does one say no? Then start the run again.
 
