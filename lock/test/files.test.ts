@@ -86,7 +86,7 @@ describe("who can ask for a version of a tool", () => {
     assert.equal(asks.length, 3);
     assert.deepEqual(all(github({ id: robots.platform, login: "a-new-name[bot]" })), [true, true, true]);
   });
-  it("nobody else: not a person, not whoever has the name of Pave now, and not Pave with a merge", () => {
+  it("nobody else: not a person, not whoever has the name of its App, and not Pave with a merge", () => {
     for (const one of [github({ id: 12345678, login: "a-real-account" }), github({ id: 4711, login: "pavedroads-platform[bot]" }), github({ login: "pavedroads-platform[bot]" }), github({ id: robots.platform }, "push")]) assert.deepEqual(all(one), [false, false, false], JSON.stringify(one));
   });
 });

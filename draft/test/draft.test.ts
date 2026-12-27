@@ -172,7 +172,7 @@ describe("a bad minute at GitHub", () => {
     assert.deepEqual(w.drafts(), ["v1.0.0"]);
   });
   for (const how of [307, 301]) it(`goes on under the new name of the repository, when GitHub leads a change on with ${how}`, async t => {
-    const w = await fakeGitHub("payments", how), one = w.merge("One");
+    const w = await fakeGitHub("product-api-coupons", how), one = w.merge("One");
     t.after(() => w.close());
     assert.equal(await refresh(w.github, made(one), 1), "v1.0.0");
     assert.equal(await refresh(w.github, made(w.merge("Two")), 1), "v1.0.0");
