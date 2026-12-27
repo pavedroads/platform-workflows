@@ -36,7 +36,7 @@ jobs:
       && (github.event_name == 'pull_request'
       || (github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event_name == 'repository_dispatch' && github.event.action == 'release'))))
     runs-on: ubuntu-26.04
-    timeout-minutes: 15
+    timeout-minutes: 30      # the check of Pave alone takes up to twelve
     cache-mode: none
     concurrency:      # for main one after the other: the one that works ends, and of those that wait only the newest stays. So the draft moves on, however fast the merges come
       group: check-${{ github.repository }}-${{ github.event.pull_request.number || (github.event_name == 'push' && 'main') || github.run_id }}
