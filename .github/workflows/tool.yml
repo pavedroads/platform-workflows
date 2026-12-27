@@ -69,7 +69,7 @@ jobs:
           CALLED: ${{ job.workflow_ref }}
         run: node "$RUNNER_TEMP/ours"/lock/version.ts tool "$GITHUB_REPOSITORY" "$CALLED"
       - name: Is it still the commit that Pave asked for?
-        if: github.event_name == 'repository_dispatch' && github.event.sender.id == 373334347
+        if: github.event_name == 'repository_dispatch' && github.event.sender.id == 373334347      # the App pave. A name can go to somebody else, its number can't
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ github.event.client_payload.version }}
