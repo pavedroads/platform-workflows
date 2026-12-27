@@ -4,11 +4,12 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
+import { robots } from "@pavedroads/specs/words";
 import { parse } from "yaml";
 
 const FOLDER = join(import.meta.dirname, "..", "..", ".github", "workflows");
 type Together = { group: string; "cancel-in-progress": string | boolean };
-type Job = { name?: string; if?: string; uses?: string; needs?: string | string[]; permissions: Record<string, string>; concurrency?: Together; "cache-mode"?: string; steps?: { id?: string; name?: string; uses?: string; run?: string; if?: string }[] };
+type Job = { name?: string; if?: string; uses?: string; needs?: string | string[]; permissions: Record<string, string>; concurrency?: Together; "cache-mode"?: string; steps?: { id?: string; name?: string; uses?: string; run?: string; if?: string; env?: Record<string, string> }[] };
 const whole = (file: string): { concurrency?: Together; jobs: Record<string, Job> } => parse(readFileSync(join(FOLDER, file), "utf8"));
 const jobs = (file: string): Record<string, Job> => whole(file).jobs;
 const files = ["repository.yml", "app.yml", "tool.yml"].filter(f => existsSync(join(FOLDER, f)));
@@ -76,6 +77,19 @@ const value = (text: string | boolean, github: object): unknown => {
   const of = (expression: string): unknown => new Function("github", `return ${expression}`)(github);
   return typeof text !== "string" ? text : /^\$\{\{[^}]*\}\}$/.test(text) ? of(text.slice(3, -2)) : text.replace(/\$\{\{(.*?)\}\}/g, (_, expression) => String(of(expression)));
 };
+
+describe("who can ask for a version of a tool", () => {
+  const asks = stepsOf("tool.yml").flatMap(step => [step.if, step.env?.["VERSION"]]).filter(text => text?.includes("sender"));
+  const github = (sender?: object, event_name = "repository_dispatch") => ({ event_name, event: { sender, client_payload: { version: "v1.0.1" } } });
+  const all = (one: object) => asks.map(text => !!value(text!.startsWith("${{") ? text! : `\${{ ${text} }}`, one));
+  it("Pave, also when its App has another name", () => {
+    assert.equal(asks.length, 3);
+    assert.deepEqual(all(github({ id: robots.pave, login: "a-new-name[bot]" })), [true, true, true]);
+  });
+  it("nobody else: not a person, not whoever has the name of Pave now, and not Pave with a merge", () => {
+    for (const one of [github({ id: 12345678, login: "a-real-account" }), github({ id: 4711, login: "pavedroads-pave[bot]" }), github({ login: "pavedroads-pave[bot]" }), github({ id: robots.pave }, "push")]) assert.deepEqual(all(one), [false, false, false], JSON.stringify(one));
+  });
+});
 
 describe("which runs of a tool wait for each other", () => {
   const event = (event_name: string, run_id: number, sha: string, number?: number) => ({ event_name, run_id, sha, repository: "pavedroads/platform-cli", event: { pull_request: { number } } });
