@@ -4,11 +4,12 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, it, type TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
-import { readCompany, Unreadable } from "@pavedroads/specs";
+import { readCompany, Unreadable } from "@pavedroads/company-specs";
+import { namesOf } from "@pavedroads/company-specs/words";
 import { print } from "../finding.ts";
 import { checkKinds } from "../kinds.ts";
 
-const company = readCompany(join(dirname(fileURLToPath(import.meta.resolve("@pavedroads/specs"))), "company"));
+const company = readCompany(join(dirname(fileURLToPath(import.meta.resolve("@pavedroads/company-specs"))), "company"));
 const refunds = company["product-api-refunds/app.yaml"]!, list = "company-org/repositories.yaml";
 /** What lies in one repository of the company, as its own folder has it. */
 const own = (files: Record<string, string>, name: string) => Object.fromEntries(Object.entries(files).filter(([file]) => file.startsWith(`${name}/`)).map(([file, text]) => [file.slice(name.length + 1), text]));
@@ -49,14 +50,15 @@ describe("our kinds of file", () => {
     assert.match(found[0]!.says, /^company-org says loyalty lives in product-api-loyalty, and this repository is called loyalty\./);
   });
   it("A new name in the middle of a build", async t => {
-    // For a minute company-org says the new name, and everything of the app still lies under the old one.
-    const line = "product-api-payments: {team: checkout, was: app-api-payments}", now: Record<string, string> = { ...company, [list]: company[list]!.replace(/^product-api-payments: .*$/m, line) };
-    const { "product-api-payments/app.yaml": payments, ...others } = now, between = { ...others, "app-api-payments/app.yaml": payments! };
+    // For a minute company-org says the new name, and everything of the app still lies under the old one. These names go when nothing in production was signed under them any more.
+    const [name, old] = namesOf("product-api-payments") as [string, string], line = `${name}: {team: checkout, was: ${old}}`, ofPayments = /^product-api-payments: .*$/m;
+    const now: Record<string, string> = { ...company, [list]: company[list]!.replace(ofPayments, line) };
+    const { [`${name}/app.yaml`]: payments, ...others } = now, between = { ...others, [`${old}/app.yaml`]: payments! };
     assert.ok(now[list]!.includes(`\n${line}\n`));
-    for (const main of [between, now]) for (const repository of ["app-api-payments", "product-api-payments"])
+    for (const main of [between, now]) for (const repository of [old, name])
       assert.deepEqual(await checkKinds(folderWith(t, { "app.yaml": payments!.replace(/^purpose: .*$/m, "purpose: Says it in other words") }), repository, async () => main), { found: [], notes: [] }, repository);
     // The change in company-org that brings it about: refused without the old name, and right with it.
-    const before = { ...between, [list]: company[list]!.replace(/^product-api-payments: .*$/m, "app-api-payments: checkout") }, inOrg = (text: string) => checkKinds(folderWith(t, { ...own(before, "company-org"), "repositories.yaml": text }), "company-org", async () => before);
+    const before = { ...between, [list]: company[list]!.replace(ofPayments, `${old}: checkout`) }, inOrg = (text: string) => checkKinds(folderWith(t, { ...own(before, "company-org"), "repositories.yaml": text }), "company-org", async () => before);
     assert.deepEqual((await inOrg(now[list]!)).found, []);
     assert.match((await inOrg(company[list]!)).found.map(f => f.says).join("\n"), /^product-api-payments: say what it was called before\./);
   });

@@ -1,5 +1,5 @@
 {
-  "name": "@pavedroads/workflows",
+  "name": "@pavedroads/platform-workflows",
   "version": "0.0.0",
   "description": "One shared build, check and release for every repository of Paved Roads",
   "license": "MIT",
@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@fission-ai/openspec": "2.4.1",
-    "@pavedroads/specs": "github:pavedroads/company-specs#eaaea974fee87a25f9cafee6c762ce853b3c1d3d",
+    "@pavedroads/company-specs": "github:pavedroads/company-specs#df7db1a276fde7f604a3d6f959f6dcb70b3899c4",
     "yaml": "2.9.1"
   },
   "overrides": {

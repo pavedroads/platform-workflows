@@ -5,7 +5,7 @@
 import { execFileSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
-import { companyOnMain } from "@pavedroads/specs";
+import { companyOnMain } from "@pavedroads/company-specs";
 import { checkDrawings, looksElsewhere } from "./drawings.ts";
 import { type Finding, page, print } from "./finding.ts";
 import { Repository } from "./git.ts";

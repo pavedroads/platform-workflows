@@ -4,11 +4,10 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
-import { plain, tools } from "@pavedroads/specs/words";
 import { type Finding, page } from "./finding.ts";
 
-/** Where a package of ours lives: @pavedroads/agents in platform-agents, and @pavedroads/specs in company-specs. */
-const homeOf = (name: string): string => { const short = name.replace("@pavedroads/", ""); return [...tools, ...plain].find(repository => repository.replace(/^(company|platform|security)-/, "") === short) ?? short; };
+/** Where a package of ours lives: in the repository of its name. */
+const homeOf = (name: string): string => name.replace("@pavedroads/", "");
 
 /** Is this commit part of `main` of a repository of ours? */
 export type OnMain = (repository: string, commit: string) => boolean;
