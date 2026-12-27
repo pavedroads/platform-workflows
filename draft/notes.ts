@@ -30,7 +30,7 @@ export const isFrozen = (body: string): boolean => lineOf(body, "Run record") !=
 const harmless = (text: string): string => text.replace(/\s+/g, " ").replace(/@(?=\w)/g, "").trim();
 
 const line = (c: Change): string => {
-  // The check of pave-approval says both: "Leila wrote it, Sofia read it". Without it we only know the account that opened the pull request.
+  // The check `approval` says both: "Leila wrote it, Sofia read it". Without it we only know the account that opened the pull request.
   const who = c.read ? harmless(c.read).replace(/\.$/, "") : c.writer && `written by ${harmless(c.writer)}`;
   const about = [c.number && `#${c.number}`, who, c.before && harmless(c.before)].filter(Boolean).join("; ");
   return `- ${harmless(c.text).replace(/\.$/, "")}${about ? ` (${about})` : ""}\n${c.explains ? `  > ${harmless(c.explains).slice(0, 1000)}\n` : ""}`;

@@ -17,11 +17,11 @@ describe("before.sh: is it signed already?", () => {
     assert.match(asked, /spdx\.dev\/Document\/v2\.3/);
   });
   it("Started again under a new name", t => {
-    const run = place(t, { find: DIGEST, proof: proof("", "", "pavedroads/refunds") }).run("image/before.sh", { IMAGES: JSON.stringify([{ name: "refunds", folder: "." }]) });
-    assert.equal(run.output, `ready={"refunds":{"digest":"${DIGEST}","signed":true}}\ntodo=[]\n`, "it was signed as refunds, and the number says that both are one");
+    const run = place(t, { find: DIGEST, proof: proof("", "", "pavedroads/product-api-coupons") }).run("image/before.sh", { GITHUB_REPOSITORY: "pavedroads/product-api-vouchers", IMAGES: JSON.stringify([{ name: "product-api-coupons", folder: "." }]) });
+    assert.equal(run.output, `ready={"product-api-coupons":{"digest":"${DIGEST}","signed":true}}\ntodo=[]\n`, "it was signed as product-api-coupons, and the number says that both are one");
   });
   for (const [what, answers] of [["there is no image yet", {}], ["the image has no signature yet", { find: DIGEST, "no-proof": NONE }], ["a branch of the build signed it", { find: DIGEST, "no-proof": BRANCH }],
-    ["another repository of ours signed it", { find: DIGEST, proof: proof("", "", "pavedroads/payments", "7") }], ["one that has this name now signed it", { find: DIGEST, proof: proof("", "", "pavedroads/product-api-refunds", "7") }]] as [string, Record<string, string>][])
+    ["another repository of ours signed it", { find: DIGEST, proof: proof("", "", "pavedroads/product-api-payments", "7") }], ["one that has this name now signed it", { find: DIGEST, proof: proof("", "", "pavedroads/product-api-refunds", "7") }]] as [string, Record<string, string>][])
     it(`makes the image when ${what}`, t => assert.equal(place(t, answers).run("image/before.sh", { IMAGES }).output, `ready={}\ntodo=${IMAGES}\n`));
   it("makes no second image when nobody can say whether there is a first one", t => {
     const { status, output, says } = place(t, { find: DIGEST, "no-proof": TIRED }).run("image/before.sh", { IMAGES });
@@ -71,7 +71,7 @@ describe("make.sh: the image", () => {
 describe("seen.sh: after the signature", () => {
   const seen = (t: TestContext, answers = {}) => place(t, answers).run("image/seen.sh", { NAME: "product-api-refunds", DIGEST });
   it("names the image in the summary of the run", t => assert.equal(seen(t).summary, `Signed: \`ghcr.io/pavedroads/product-api-refunds@${DIGEST}\`\n`));
-  it("hands on how the signature calls the repository, whatever its name is by now", t => assert.equal(place(t, { proof: proof("", "", "pavedroads/refunds") }).run("image/seen.sh", { NAME: "refunds", DIGEST }).output, "repository=pavedroads/refunds\n"));
+  it("hands on how the signature calls the repository, whatever its name is by now", t => assert.equal(place(t, { proof: proof("", "", "pavedroads/product-api-coupons") }).run("image/seen.sh", { GITHUB_REPOSITORY: "pavedroads/product-api-vouchers", NAME: "product-api-coupons", DIGEST }).output, "repository=pavedroads/product-api-coupons\n"));
   it("is red when another repository of ours signed it", t => {
     const { status, output, says } = seen(t, { proof: proof("", "", "pavedroads/product-api-refunds", "7") });
     assert.deepEqual([status, output], [1, ""]);

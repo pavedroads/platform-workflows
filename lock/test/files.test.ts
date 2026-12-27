@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { robots } from "@pavedroads/specs/words";
+import { robots } from "@pavedroads/company-specs/words";
 import { parse } from "yaml";
 
 const FOLDER = join(import.meta.dirname, "..", "..", ".github", "workflows");
@@ -84,10 +84,10 @@ describe("who can ask for a version of a tool", () => {
   const all = (one: object) => asks.map(text => !!value(text!.startsWith("${{") ? text! : `\${{ ${text} }}`, one));
   it("Pave, also when its App has another name", () => {
     assert.equal(asks.length, 3);
-    assert.deepEqual(all(github({ id: robots.pave, login: "a-new-name[bot]" })), [true, true, true]);
+    assert.deepEqual(all(github({ id: robots.platform, login: "a-new-name[bot]" })), [true, true, true]);
   });
   it("nobody else: not a person, not whoever has the name of Pave now, and not Pave with a merge", () => {
-    for (const one of [github({ id: 12345678, login: "a-real-account" }), github({ id: 4711, login: "pavedroads-pave[bot]" }), github({ login: "pavedroads-pave[bot]" }), github({ id: robots.pave }, "push")]) assert.deepEqual(all(one), [false, false, false], JSON.stringify(one));
+    for (const one of [github({ id: 12345678, login: "a-real-account" }), github({ id: 4711, login: "pavedroads-platform[bot]" }), github({ login: "pavedroads-platform[bot]" }), github({ id: robots.platform }, "push")]) assert.deepEqual(all(one), [false, false, false], JSON.stringify(one));
   });
 });
 

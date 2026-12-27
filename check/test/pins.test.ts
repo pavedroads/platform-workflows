@@ -23,8 +23,8 @@ function github(t: TestContext) {
   t.after(onMain.done);
   return { old, now, strange, idea, onMain };
 }
-const packages = (from: string, name = "@pavedroads/specs"): string => JSON.stringify({ name: "refunds", dependencies: { yaml: "2.9.1", [name]: from } }, null, 2);
-const lock = (from: string): string => JSON.stringify({ name: "refunds", packages: { "": { dependencies: { "@pavedroads/specs": "github:pavedroads/company-specs#main" } }, "node_modules/@pavedroads/specs": { resolved: from }, "node_modules/yaml": { resolved: "https://registry.npmjs.org/yaml/-/yaml-2.9.1.tgz" } } }, null, 2);
+const packages = (from: string, name = "@pavedroads/company-specs"): string => JSON.stringify({ name: "refunds", dependencies: { yaml: "2.9.1", [name]: from } }, null, 2);
+const lock = (from: string): string => JSON.stringify({ name: "refunds", packages: { "": { dependencies: { "@pavedroads/company-specs": "github:pavedroads/company-specs#main" } }, "node_modules/@pavedroads/company-specs": { resolved: from }, "node_modules/yaml": { resolved: "https://registry.npmjs.org/yaml/-/yaml-2.9.1.tgz" } } }, null, 2);
 
 describe("a package of ours", () => {
   it("comes from main, the newest commit or an older one", t => {
@@ -48,10 +48,10 @@ describe("a package of ours", () => {
     ["another repository under our name", "github:a-stranger/company-specs#" + "a".repeat(40), /carries our name and comes from somewhere else/], ["a package of the store under our name", "1.0.0", /comes from somewhere else/],
     ["another one of our repositories", "github:pavedroads/platform-cli#" + "a".repeat(40), /comes from somewhere else/], ["a branch", "github:pavedroads/company-specs#main", /names no commit/], ["no commit at all", "github:pavedroads/company-specs", /names no commit/],
   ] as const) it(`is refused: ${what}`, () => assert.match(checkPins("package.json", packages(from), () => true)[0]!.says, says));
-  for (const [short, home] of [["agents", "platform-agents"], ["specs", "company-specs"]] as const) it(`lives in ${home}, and the answer says so when somebody writes ${short}`, () => {
-    const from = (repository: string) => checkPins("package.json", packages(`github:pavedroads/${repository}#${"a".repeat(40)}`, `@pavedroads/${short}`), () => true).map(f => f.says);
-    assert.deepEqual(from(home), []);
-    assert.deepEqual(from(short), [`@pavedroads/${short} carries our name and comes from somewhere else. Write "github:pavedroads/${home}#<commit>".`]);
+  it("lives in the repository of its name, and nowhere else", () => {
+    const from = (repository: string) => checkPins("package.json", packages(`github:pavedroads/${repository}#${"a".repeat(40)}`, "@pavedroads/platform-agents"), () => true).map(f => f.says);
+    assert.deepEqual(from("platform-agents"), []);
+    for (const other of ["agents", "platform-cli"]) assert.deepEqual(from(other), [`@pavedroads/platform-agents carries our name and comes from somewhere else. Write "github:pavedroads/platform-agents#<commit>".`], other);
   });
   it("leaves the packages of others alone, and folders of this repository", () => {
     assert.deepEqual(checkPins("package.json", packages("github:somebody/yaml#main", "yaml"), () => false), []);

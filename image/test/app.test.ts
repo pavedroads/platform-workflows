@@ -35,18 +35,19 @@ describe("app.yml, from a merge to the draft", { concurrency: true }, () => {
     assert.deepEqual(request, { apiVersion: "pavedroads.dev/v1", kind: "Request", ask: "image", image: DIGEST });
   });
   // Nobody has seen yet which name GitHub gives to a job, and which to a signature, while a repository gets another one. So each pair has to end well.
-  for (const last of ["app-api-payments", "product-api-payments"]) for (const signature of ["app-api-payments", "product-api-payments"])
+  const OLD = "product-api-coupons", NEW = "product-api-vouchers";
+  for (const last of [OLD, NEW]) for (const signature of [OLD, NEW])
     it(`A new name in the middle of a build: the last job is told ${last}, and the signature says ${signature}`, async t => {
-      const { signed, images, drafts, body } = await build(t, { event: "app-api-payments", now: ["app-api-payments", "app-api-payments", last], signature, led: "app-api-payments" });
-      const image = `ghcr.io/pavedroads/app-api-payments@${DIGEST}`, { line, status } = await typed(t, body, signature);
-      assert.deepEqual([signed, drafts, lineOf(body, "Image"), [...images]], [[image, image], ["v1.0.0"], image, ["app-api-payments"]], "it stays where it was pushed");
+      const { signed, images, drafts, body } = await build(t, { event: OLD, now: [OLD, OLD, last], signature, led: OLD });
+      const image = `ghcr.io/pavedroads/${OLD}@${DIGEST}`, { line, status } = await typed(t, body, signature);
+      assert.deepEqual([signed, drafts, lineOf(body, "Image"), [...images]], [[image, image], ["v1.0.0"], image, [OLD]], "it stays where it was pushed");
       assert.equal(status, 0, line);
     });
   it("Started again under a new name", async t => {
-    const { asked, signed, drafts, body } = await build(t, { event: "app-api-payments", now: ["product-api-payments", "product-api-payments", "product-api-payments"], signature: "app-api-payments", led: "app-api-payments", answers: { find: DIGEST } });
+    const { asked, signed, drafts, body } = await build(t, { event: OLD, now: [NEW, NEW, NEW], signature: OLD, led: OLD, answers: { find: DIGEST } });
     assert.doesNotMatch(asked, /docker buildx build/);
-    assert.deepEqual([signed, drafts, lineOf(body, "Image")], [[], ["v1.0.0"], `ghcr.io/pavedroads/app-api-payments@${DIGEST}`], "the first image, with its first signature");
-    const { line, status } = await typed(t, body, "app-api-payments");
+    assert.deepEqual([signed, drafts, lineOf(body, "Image")], [[], ["v1.0.0"], `ghcr.io/pavedroads/${OLD}@${DIGEST}`], "the first image, with its first signature");
+    const { line, status } = await typed(t, body, OLD);
     assert.equal(status, 0, line);
   });
 });

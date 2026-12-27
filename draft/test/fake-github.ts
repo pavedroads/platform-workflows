@@ -30,7 +30,7 @@ export async function fakeGitHub(led?: string, how = 307) {
       if (path === "/commits") return send(200, main.slice(0, at(url.searchParams.get("sha")!) + 1).reverse().map(commit));
       if (path === "/graphql") {
         meanwhile?.(); meanwhile = undefined;
-        // Only the App pave-approval is asked for, so what a thief says under the same name never comes back.
+        // Only the App `approval` is asked for, so what a thief says under the same name never comes back.
         const read = { conclusion: silent ? null : "NEUTRAL", title: silent ? "Leila wrote it. Sofia can read it." : "Leila wrote it, Sofia read it." }, { query } = json();
         const nodes = query.includes("filterBy: {appId: 6385411}") ? [read] : [{ conclusion: "SUCCESS", title: "A thief read it." }];
         const about = (m: Merge) => ({ associatedPullRequests: { nodes: m.pull ? [{ number: m.pull, title: m.title, body: m.body, mergedAt: "now", mergeCommit: { oid: m.sha }, author: { login: "leila-haddad" }, labels: { nodes: m.labels.map(name => ({ name })) }, commits: { nodes: [{ commit: { checkSuites: { nodes: [{ checkRuns: { nodes } }] } } }] } }] : [] } });
@@ -76,7 +76,7 @@ export async function fakeGitHub(led?: string, how = 307) {
     whileReading(does: () => void): void { meanwhile = does; },
     /** Somebody else does this once, just before a build changes a draft. */
     beforeWriting(does: () => void): void { justBefore = does; },
-    /** pave-approval has only asked so far, and nobody said yes. */
+    /** The approval service has only asked so far, and nobody said yes. */
     nobodySaidYes(): void { silent = true; },
   };
 }

@@ -16,7 +16,7 @@ type Pull = {
   commits: { nodes: { commit: { checkSuites: { nodes: { checkRuns: { nodes: { conclusion: string | null; title: string | null }[] } }[] } } }[] };
 };
 type Compared = { status: "ahead" | "behind" | "identical" | "diverged"; commits: Commit[] };
-const APPROVAL = 6385411;      // the App pave-approval: a check with this name from anybody else says nothing
+const APPROVAL = 6385411;      // the App `approval`: a check with this name from anybody else says nothing
 
 export class Stop extends Error { }
 
@@ -36,7 +36,7 @@ async function used(github: GitHub, releases: Release[]): Promise<Map<string, st
 const ASK = `associatedPullRequests(first: 5) { nodes { number title body mergedAt mergeCommit { oid } author { login } labels(first: 20) { nodes { name } }
   commits(last: 1) { nodes { commit { checkSuites(first: 5, filterBy: {appId: ${APPROVAL}}) { nodes { checkRuns(first: 5, filterBy: {checkName: "approval"}) { nodes { conclusion title } } } } } } } } }`;
 
-/** What each commit brought, from its pull request and from what pave-approval said about it. One question for fifty commits: the token of a run has a thousand an hour. */
+/** What each commit brought, from its pull request and from what the approval service said about it. One question for fifty commits: the token of a run has a thousand an hour. */
 export async function changesOf(github: GitHub, commits: Commit[]): Promise<Change[]> {
   const [owner, name] = github.repository.split("/"), found: Record<string, { associatedPullRequests?: { nodes: Pull[] } } | null> = {};
   for (let at = 0; at < commits.length; at += 50) Object.assign(found, (await github.query<{ repository: typeof found }>(

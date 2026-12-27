@@ -1,5 +1,5 @@
 // Our own kinds of file, such as app.yaml: `company-specs` knows them, and compares them with all others as they are on main.
-import { checkRepository, kindOfPlace, readRepository } from "@pavedroads/specs";
+import { checkRepository, kindOfPlace, readRepository } from "@pavedroads/company-specs";
 import { type Finding, page } from "./finding.ts";
 
 type Files = Record<string, string>;      // "product-api-refunds/app.yaml" and its text
