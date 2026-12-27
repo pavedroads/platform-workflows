@@ -51,7 +51,7 @@ describe("a package of ours", () => {
   it("lives in the repository of its name, and nowhere else", () => {
     const from = (repository: string) => checkPins("package.json", packages(`github:pavedroads/${repository}#${"a".repeat(40)}`, "@pavedroads/platform-agents"), () => true).map(f => f.says);
     assert.deepEqual(from("platform-agents"), []);
-    for (const other of ["agents", "platform-cli"]) assert.deepEqual(from(other), [`@pavedroads/platform-agents carries our name and comes from somewhere else. Write "github:pavedroads/platform-agents#<commit>".`], other);
+    for (const other of ["platform-clusters", "platform-cli"]) assert.deepEqual(from(other), [`@pavedroads/platform-agents carries our name and comes from somewhere else. Write "github:pavedroads/platform-agents#<commit>".`], other);
   });
   it("leaves the packages of others alone, and folders of this repository", () => {
     assert.deepEqual(checkPins("package.json", packages("github:somebody/yaml#main", "yaml"), () => false), []);

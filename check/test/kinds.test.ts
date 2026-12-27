@@ -58,9 +58,9 @@ describe("our kinds of file", () => {
     for (const main of [between, now]) for (const repository of [old, name])
       assert.deepEqual(await checkKinds(folderWith(t, { "app.yaml": payments!.replace(/^purpose: .*$/m, "purpose: Says it in other words") }), repository, async () => main), { found: [], notes: [] }, repository);
     // The change in company-org that brings it about: refused without the old name, and right with it.
-    const before = { ...between, [list]: company[list]!.replace(ofPayments, `${old}: checkout`) }, inOrg = (text: string) => checkKinds(folderWith(t, { ...own(before, "company-org"), "repositories.yaml": text }), "company-org", async () => before);
-    assert.deepEqual((await inOrg(now[list]!)).found, []);
-    assert.match((await inOrg(company[list]!)).found.map(f => f.says).join("\n"), /^product-api-payments: say what it was called before\./);
+    const before = { ...between, [list]: company[list]!.replace(ofPayments, `${old}: checkout`) }, inCompanyOrg = (text: string) => checkKinds(folderWith(t, { ...own(before, "company-org"), "repositories.yaml": text }), "company-org", async () => before);
+    assert.deepEqual((await inCompanyOrg(now[list]!)).found, []);
+    assert.match((await inCompanyOrg(company[list]!)).found.map(f => f.says).join("\n"), /^product-api-payments: say what it was called before\./);
   });
   it("never says fine when GitHub does not answer", async t => {
     await assert.rejects(checkKinds(folderWith(t, { "app.yaml": refunds }), "product-api-refunds", async () => { throw new Unreadable("GitHub did not answer"); }), Unreadable);
