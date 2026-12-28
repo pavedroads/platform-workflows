@@ -65,7 +65,7 @@ What came out stays: a tag never moves, and nobody can take a version away from 
 
 Somebody from the tool's team opens Actions, `ci`, "Run workflow", on `main`. For `platform-clusters` an owner who belongs to Security may do it too, because a flaw can't wait for a team. The summary of the run shows each image with its digest, and `platform-clusters` can name it without a version.
 
-An owner of the organisation made the first version of each tool this way, and makes the next ones too as long as nobody has a passkey for a yes. The draft and its files have to come from the same commit, so:
+An owner of the organisation made the first version of each tool this way, and makes the next ones too until Pave has brought out a version of that tool. The draft and its files have to come from the same commit, so:
 
 1. Start the run on the newest `main`, and merge nothing until the version is out. A merge in between makes a new draft without the files. The files of `platform-cli` carry their version, and "Run workflow" does not know it. So start that one like this, with the version that the draft has:
 

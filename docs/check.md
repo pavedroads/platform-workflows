@@ -2,7 +2,7 @@
 
 Every repository gets this check, on each pull request and on each commit in `main`. It reads the files, the commits and what they say. It runs nothing of yours.
 
-It says where the trouble is, and never repeats what it found. Where the check `approval` has to be green, nobody can merge while this one is red. In a team's wiki, where nobody has to ask, it can only tell you afterwards.
+It says where the trouble is, and never repeats what it found. Where GitHub asks for the check `approval`, nobody can merge while this one is red. In a team's wiki, where nobody has to ask, it can only tell you afterwards.
 
 ## Private
 
