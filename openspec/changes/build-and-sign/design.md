@@ -64,4 +64,4 @@ Every app calls one shared build, and our tools have a sister of it. Both run on
 - Whether a pull request from a copy of a repository runs with fewer rights, or stops at our 13 lines.
 - A repository that gets its new name while GitHub builds it. Which name GitHub then gives to a job, and which to a signature, nobody has seen. `npm test` plays `app.yml` with every pair of the two.
 - The builder's policy, still experimental, and its record for `custom`.
-- A preview that starts in its own place only, behind our sign-in.
+- That a preview of one pull request does not start in the place of another one. Staging and production refused it on 25 December 2026, and it opens only after our sign-in.
