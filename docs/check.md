@@ -93,11 +93,9 @@ An app has one name for good, and its repository says in front whose it is and w
 | The check says | What to do |
 |---|---|
 | `company-org says loyalty lives in product-api-loyalty, and this repository is called …` | Nobody names a repository by hand. `pave app create` makes it, with its line in `company-org`. |
-| `the repository of an app has product- and its type in front`, or `… begins with product-` | In `company-org`: write the line that the check shows. |
-| `say what it was called before` | In `company-org`: when a repository gets another front, its line says for that one change how GitHub calls it until then, `product-api-payments: {team: checkout, was: the-name-until-now}`. Images and signatures from before still count. |
+| `the repository of an app has product- and its type in front` | In `company-org`: write the line that the check shows. |
+| `… keeps its name for good` | In `company-org`: write the line as it was, without `was`. Images, signatures and old links carry the name of an app's repository. Only [one of our own](https://github.com/pavedroads/company-org/blob/main/docs/a-repository-gets-a-new-name.md) can get another. |
 | `The line of … is gone` | In `company-org`: a line never goes. Write `retired:` and the day, or bring it back. |
-
-While a repository gets its new name, the check knows the app under both. A change that was open before needs nothing.
 
 ## Openspec
 
