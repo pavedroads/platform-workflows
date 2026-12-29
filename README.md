@@ -34,7 +34,7 @@ jobs:
       artifact-metadata: write
 ```
 
-**The repository of an app is called `product-<type>-<app>`.** The app `refunds` lives in `product-api-refunds`, and its `app.yaml` says `name: refunds`. Whatever GitHub makes has the name of the repository, so the image is `ghcr.io/pavedroads/product-api-refunds`. A repository can get another front while we build: the image stays where it was pushed, nothing is built twice, and [the check](docs/check.md#the-name-of-an-app) knows both names.
+**The repository of an app is called `product-<type>-<app>`.** The app `refunds` lives in `product-api-refunds`, and its `app.yaml` says `name: refunds`. Whatever GitHub makes has the name of the repository, so the image is `ghcr.io/pavedroads/product-api-refunds`. [Both names stay for good](docs/check.md#the-name-of-an-app).
 
 The app needs a `package.json` with `test` and `build`, or a `pom.xml`. What goes into the image lies in `build/` afterwards, and the Dockerfile has [one exact shape](docs/lock.md).
 

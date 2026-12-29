@@ -5,7 +5,6 @@ import { dirname, join } from "node:path";
 import { describe, it, type TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import { readCompany, Unreadable } from "@pavedroads/company-specs";
-import { namesOf } from "@pavedroads/company-specs/words";
 import { print } from "../finding.ts";
 import { checkKinds } from "../kinds.ts";
 
@@ -49,18 +48,16 @@ describe("our kinds of file", () => {
     assert.deepEqual(found.map(f => [f.file, f.line]), [["app.yaml", 3]]);
     assert.match(found[0]!.says, /^company-org says loyalty lives in product-api-loyalty, and this repository is called loyalty\./);
   });
-  it("A new name in the middle of a build", async t => {
-    // For a minute company-org says the new name, and everything of the app still lies under the old one. These names go when nothing in production was signed under them any more.
-    const [name, old] = namesOf("product-api-payments") as [string, string], line = `${name}: {team: checkout, was: ${old}}`, ofPayments = /^product-api-payments: .*$/m;
-    const now: Record<string, string> = { ...company, [list]: company[list]!.replace(ofPayments, line) };
-    const { [`${name}/app.yaml`]: payments, ...others } = now, between = { ...others, [`${old}/app.yaml`]: payments! };
-    assert.ok(now[list]!.includes(`\n${line}\n`));
-    for (const main of [between, now]) for (const repository of [old, name])
-      assert.deepEqual(await checkKinds(folderWith(t, { "app.yaml": payments!.replace(/^purpose: .*$/m, "purpose: Says it in other words") }), repository, async () => main), { found: [], notes: [] }, repository);
-    // The change in company-org that brings it about: refused without the old name, and right with it.
-    const before = { ...between, [list]: company[list]!.replace(ofPayments, `${old}: checkout`) }, inCompanyOrg = (text: string) => checkKinds(folderWith(t, { ...own(before, "company-org"), "repositories.yaml": text }), "company-org", async () => before);
-    assert.deepEqual((await inCompanyOrg(now[list]!)).found, []);
-    assert.match((await inCompanyOrg(company[list]!)).found.map(f => f.says).join("\n"), /^product-api-payments: say what it was called before\./);
+  it("Another name for a repository", async t => {
+    const change = async (from: string, to: string, main = company) =>
+      (await checkKinds(folderWith(t, { ...own(main, "company-org"), "repositories.yaml": main[list]!.replace(from, to) }), "company-org", async () => main)).found.map(f => f.says).join("\n");
+    // The one of an app keeps its name for good.
+    assert.match(await change("product-api-payments: checkout", "product-web-payments: checkout"), /^product-api-payments keeps its name for good\./);
+    assert.match(await change("product-api-payments: checkout", "product-api-payments: {team: checkout, was: product-api-tills}"), /^product-api-payments: the repository of an app keeps its name for good\./);
+    // One of our own can get another, when its line says how GitHub calls it until then.
+    const before = { ...company, [list]: company[list]!.replace("platform-cli: platform", "cli: platform") };
+    assert.equal(await change("cli: platform", "platform-cli: {team: platform, was: cli}", before), "");
+    assert.match(await change("cli: platform", "platform-cli: platform", before), /^The line of cli is gone\./);
   });
   it("never says fine when GitHub does not answer", async t => {
     await assert.rejects(checkKinds(folderWith(t, { "app.yaml": refunds }), "product-api-refunds", async () => { throw new Unreadable("GitHub did not answer"); }), Unreadable);

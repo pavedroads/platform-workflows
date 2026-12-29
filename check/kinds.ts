@@ -4,7 +4,7 @@ import { type Finding, page } from "./finding.ts";
 
 type Files = Record<string, string>;      // "product-api-refunds/app.yaml" and its text
 
-/** Refuses only what this change adds. What was wrong before is shown, and holds nothing up. `name` is the one of the repository, and main may still know an app under the one of before. */
+/** Refuses only what this change adds. What was wrong before is shown, and holds nothing up. `name` is the one of the repository. */
 export async function checkKinds(folder: string, name: string, onMain: () => Promise<Files>): Promise<{ found: Finding[]; notes: string[] }> {
   const mine: Files = {};
   for (const [file, text] of Object.entries(readRepository(folder, name))) if (kindOfPlace(file)) mine[file] = text;      // an example or starter code lies somewhere else, and is no file of the company

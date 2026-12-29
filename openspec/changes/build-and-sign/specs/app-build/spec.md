@@ -105,7 +105,7 @@ An app keeps one name, and its repository has the type in front (`company-org/re
 
 ### Requirement: A new name of a repository stops nothing
 
-When a repository gets another name, a build that runs, or is started again later, SHALL end as it would have. The change in `company-org` comes first, so the check SHALL know the app under both names. The third job SHALL compare GitHub's number of the repository, which never changes, and no name. A repository with another number MUST count as another one, also when it has the old name.
+When a repository gets another name, a build that runs, or is started again later, SHALL end as it would have. The third job SHALL compare GitHub's number of the repository, which never changes, and no name. A repository with another number MUST count as another one, also when it has the old name.
 
 #### Scenario: A new name in the middle of a build
 
